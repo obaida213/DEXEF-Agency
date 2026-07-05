@@ -1,0 +1,372 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة المستخدمين — DEXEF</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--dark:#1E293B;--dark2:#0F172A;--org:#F97316;--org2:#EA6C0A;--wht:#FFFFFF;--bg:#F1F5F9;--card:#FFFFFF;--txt:#1E293B;--sub:#64748B;--brd:#E2E8F0;--grn:#10B981;--red:#EF4444;--yel:#F59E0B;--blu:#3B82F6}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.topbar,.nav,.topbar-nav,.main-nav{display:none!important}
+
+/* Page header */
+.ph{padding:24px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.ph-title{font-size:20px;font-weight:800;color:var(--dark)}
+.ph-sub{font-size:13px;color:var(--sub);margin-top:3px}
+.btn{padding:9px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:.2s;display:flex;align-items:center;gap:6px}
+.btn-org{background:var(--org);color:var(--wht)}.btn-org:hover{background:var(--org2)}
+
+/* Stats strip */
+.stats-strip{display:flex;gap:24px;padding:18px 28px 0}
+.ss{display:flex;align-items:center;gap:7px}
+.ss-num{font-size:22px;font-weight:800;color:var(--dark)}
+.ss-lbl{font-size:12px;color:var(--sub)}
+
+/* Search */
+.toolbar{padding:16px 28px 0;display:flex;gap:10px;align-items:center}
+.search-box{flex:1;max-width:320px;position:relative}
+.search-box input{width:100%;padding:9px 12px 9px 36px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--txt);background:var(--wht);outline:none;transition:.2s}
+.search-box input:focus{border-color:var(--org)}
+.search-box::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px}
+.filter-select{padding:9px 12px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--txt);background:var(--wht);outline:none;cursor:pointer}
+.filter-select:focus{border-color:var(--org)}
+
+/* List */
+.list-wrap{padding:16px 28px 32px}
+.user-list{background:var(--card);border:1px solid var(--brd);border-radius:14px;overflow:hidden}
+.user-row{display:grid;grid-template-columns:48px 1fr 160px 90px 100px;align-items:center;gap:16px;padding:14px 18px;border-bottom:1px solid var(--brd);transition:.15s}
+.user-row:last-child{border-bottom:none}
+.user-row:hover{background:#FAFBFC}
+.user-row.inactive{opacity:.5}
+
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.user-name{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:5px}
+.user-tags{display:flex;flex-wrap:wrap;gap:4px}
+.user-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:#F1F5F9;color:#475569;white-space:nowrap}
+.role-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;text-align:center}
+.status-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;text-align:center}
+.status-active{background:#ECFDF5;color:var(--grn)}
+.status-inactive{background:#F1F5F9;color:var(--sub)}
+.row-acts{display:flex;gap:6px;justify-content:flex-end}
+.ai{width:30px;height:30px;border:none;border-radius:7px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0}
+.ai-e{background:#EFF6FF;color:var(--blu)}.ai-e:hover{background:var(--blu);color:var(--wht)}
+.ai-d{background:#FEF2F2;color:var(--red)}.ai-d:hover{background:var(--red);color:var(--wht)}
+.ai-tog{background:#F0FDF4;color:var(--grn)}.ai-tog:hover{background:var(--grn);color:var(--wht)}
+
+/* List header */
+.list-header{display:grid;grid-template-columns:48px 1fr 160px 90px 100px;gap:16px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--brd)}
+.lh-cell{font-size:10px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.5px}
+
+/* Empty */
+.empty{padding:48px;text-align:center;color:var(--sub);font-size:14px}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:16px;width:440px;max-width:95vw;box-shadow:0 24px 60px rgba(0,0,0,.2)}
+.mh{background:var(--dark);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0}
+.mh h2{color:var(--wht);font-size:15px;font-weight:700}
+.mc{width:28px;height:28px;background:rgba(255,255,255,.12);border:none;color:var(--wht);border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.mb{padding:20px;display:flex;flex-direction:column;gap:14px}
+.fi{display:flex;flex-direction:column;gap:5px}
+.fi label{font-size:12px;font-weight:700;color:var(--txt)}
+.fi input,.fi select{padding:9px 12px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--txt);background:var(--bg);outline:none;transition:.2s}
+.fi input:focus,.fi select:focus{border-color:var(--org);background:var(--wht)}
+.role-preview{background:#F8FAFC;border:1px solid var(--brd);border-radius:8px;padding:12px;display:none}
+.role-preview-lbl{font-size:10px;font-weight:800;color:var(--sub);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.role-preview-desc{font-size:12px;color:var(--txt);line-height:1.7}
+.mf{padding:14px 20px 20px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--brd)}
+.btn-cancel{background:var(--bg);color:var(--sub);border:1px solid var(--brd)}.btn-cancel:hover{background:var(--brd)}
+
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--grn);color:var(--wht);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}.toast.err{background:var(--red)}
+</style>
+</head>
+<body>
+
+<div class="ph">
+  <div>
+    <div class="ph-title">أعضاء الفريق</div>
+    <div class="ph-sub">إدارة المستخدمين والصلاحيات</div>
+  </div>
+  <button class="btn btn-org" id="addBtn" onclick="openAdd()">+ إضافة موظف</button>
+</div>
+
+<div class="stats-strip">
+  <div class="ss"><div class="ss-num" id="sTotal">0</div><div class="ss-lbl">إجمالي</div></div>
+  <div class="ss"><div class="ss-num" id="sActive" style="color:var(--grn)">0</div><div class="ss-lbl">نشطون</div></div>
+  <div class="ss"><div class="ss-num" id="sInactive" style="color:var(--sub)">0</div><div class="ss-lbl">غير نشطين</div></div>
+</div>
+
+<div class="toolbar">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="ابحث باسم أو دور..." oninput="render()">
+  </div>
+  <select class="filter-select" id="filterRole" onchange="render()">
+    <option value="">كل الأدوار</option>
+    <option value="gm">مدير عام</option>
+    <option value="sales_mgr">مدير مبيعات</option>
+    <option value="sales">مندوب مبيعات</option>
+    <option value="account_dir">مدير أكونت</option>
+    <option value="account">أكونت مانجر</option>
+    <option value="content_mgr">مدير محتوى</option>
+    <option value="copy">كوبي رايتر</option>
+    <option value="design">مصمم جرافيك</option>
+    <option value="video">مونتير</option>
+    <option value="publish">ناشر</option>
+    <option value="ads_mgr">مدير إعلانات</option>
+    <option value="paidads">متخصص إعلانات</option>
+    <option value="finance">محاسب</option>
+  </select>
+  <select class="filter-select" id="filterStatus" onchange="render()">
+    <option value="">كل الحالات</option>
+    <option value="active">نشط</option>
+    <option value="inactive">غير نشط</option>
+  </select>
+</div>
+
+<div class="list-wrap">
+  <div class="user-list">
+    <div class="list-header">
+      <div></div>
+      <div class="lh-cell">الموظف</div>
+      <div class="lh-cell">الدور</div>
+      <div class="lh-cell">الحالة</div>
+      <div class="lh-cell"></div>
+    </div>
+    <div id="userList"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="mh"><h2 id="modalTitle">إضافة موظف</h2><button class="mc" onclick="closeModal()">✕</button></div>
+    <div class="mb">
+      <input type="hidden" id="editId">
+      <div class="fi"><label>الاسم الكامل *</label><input id="fName" placeholder="مثال: أحمد محمد"></div>
+      <div class="fi">
+        <label>الدور الوظيفي *</label>
+        <select id="fRole" onchange="showRolePreview(this.value)">
+          <option value="">— اختر الدور —</option>
+          <optgroup label="الإدارة">
+            <option value="gm">👑 مدير عام</option>
+          </optgroup>
+          <optgroup label="المبيعات">
+            <option value="sales_mgr">🤝 مدير مبيعات</option>
+            <option value="sales">🤝 مندوب مبيعات</option>
+          </optgroup>
+          <optgroup label="الأكونت">
+            <option value="account_dir">👤 مدير أكونت</option>
+            <option value="account">👤 أكونت مانجر</option>
+          </optgroup>
+          <optgroup label="المحتوى">
+            <option value="content_mgr">✍️ مدير محتوى</option>
+            <option value="copy">✍️ كوبي رايتر</option>
+            <option value="design">🎨 مصمم جرافيك</option>
+            <option value="video">🎬 مونتير</option>
+            <option value="publish">📤 ناشر</option>
+          </optgroup>
+          <optgroup label="الإعلانات">
+            <option value="ads_mgr">📣 مدير إعلانات</option>
+            <option value="paidads">📣 متخصص إعلانات</option>
+          </optgroup>
+          <optgroup label="الدعم">
+            <option value="finance">💼 محاسب</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="role-preview" id="rolePreview">
+        <div class="role-preview-lbl">دور هذا الموظف في السيستم</div>
+        <div class="role-preview-desc" id="rolePreviewDesc"></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-cancel" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-org" onclick="saveUser()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="sp-nav.js"></script>
+<script>
+var ROLES = {
+  gm:          {label:'مدير عام',         icon:'👑', color:'#F97316',
+                 desc:'صلاحية كاملة على كل الشاشات',
+                 tags:['كل الشاشات','إضافة وتعديل وحذف','إدارة الفريق','التقارير المالية']},
+  sales_mgr:   {label:'مدير مبيعات',     icon:'🤝', color:'#EF4444',
+                 desc:'يشرف على فريق المبيعات ويتابع العملاء',
+                 tags:['إدارة العملاء','متابعة المبيعات','المهام (مشاهدة)','التقارير (مشاهدة)']},
+  sales:       {label:'مندوب مبيعات',    icon:'🤝', color:'#F97316',
+                 desc:'يضيف عملاء جدد ويتابع مهامه',
+                 tags:['إضافة عملاء','المهام (مشاهدة)']},
+  account_dir: {label:'مدير أكونت',      icon:'👤', color:'#6366F1',
+                 desc:'يشرف على تنفيذ خدمات العملاء',
+                 tags:['إدارة العملاء','كاليندر المحتوى','إدارة المنصات','توزيع المهام']},
+  account:     {label:'أكونت مانجر',     icon:'👤', color:'#3B82F6',
+                 desc:'يتابع عملائه يومياً وينسق مع الفريق',
+                 tags:['متابعة العملاء','كاليندر المحتوى','جدولة البوستات','تتبع المهام']},
+  content_mgr: {label:'مدير محتوى',      icon:'✍️', color:'#059669',
+                 desc:'يخطط المحتوى ويشرف على فريق الإنتاج',
+                 tags:['كاليندر المحتوى','اعتماد البوستات','إدارة المنصات','إشراف على الفريق']},
+  copy:        {label:'كوبي رايتر',      icon:'✍️', color:'#10B981',
+                 desc:'يكتب النصوص والكابشن للبوستات',
+                 tags:['كاليندر المحتوى','كتابة النصوص','المهام الكتابية']},
+  design:      {label:'مصمم جرافيك',     icon:'🎨', color:'#8B5CF6',
+                 desc:'يصمم الصور والجرافيك للبوستات',
+                 tags:['كاليندر المحتوى','مهام التصميم','تسليم الملفات']},
+  video:       {label:'مونتير',          icon:'🎬', color:'#EC4899',
+                 desc:'يُنتج الفيديوهات والريلز للمحتوى',
+                 tags:['كاليندر المحتوى','مهام الفيديو','تسليم المونتاج']},
+  publish:     {label:'ناشر',            icon:'📤', color:'#06B6D4',
+                 desc:'ينشر ويجدول البوستات المعتمدة على المنصات',
+                 tags:['إدارة المنصات','جدولة البوستات','كاليندر (مشاهدة)']},
+  ads_mgr:     {label:'مدير إعلانات',    icon:'📣', color:'#DC2626',
+                 desc:'يدير الحملات الإعلانية المدفوعة',
+                 tags:['إدارة الحملات','توزيع المهام','تقارير الأداء','ميزانية الإعلانات']},
+  paidads:     {label:'متخصص إعلانات',   icon:'📣', color:'#F59E0B',
+                 desc:'يُشغّل الإعلانات ويتابع النتائج',
+                 tags:['تشغيل الإعلانات','تقارير الأداء (مشاهدة)','مهام الحملات']},
+  finance:     {label:'محاسب',           icon:'💼', color:'#0EA5E9',
+                 desc:'يدير الفواتير والمدفوعات',
+                 tags:['الفواتير والمدفوعات','التقارير المالية','متابعة المتأخرات']},
+};
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).substr(2,4); }
+function getUsers(){ return JSON.parse(localStorage.getItem('sp_users')||'[]'); }
+function saveUsers(u){ localStorage.setItem('sp_users',JSON.stringify(u)); }
+
+function render(){
+  var users   = getUsers();
+  var search  = (document.getElementById('searchInput').value||'').trim().toLowerCase();
+  var fRole   = document.getElementById('filterRole').value;
+  var fStatus = document.getElementById('filterStatus').value;
+
+  var active   = users.filter(function(u){return u.active;}).length;
+  document.getElementById('sTotal').textContent   = users.length;
+  document.getElementById('sActive').textContent  = active;
+  document.getElementById('sInactive').textContent= users.length - active;
+
+  var filtered = users.filter(function(u){
+    if(search && u.name.toLowerCase().indexOf(search)===-1 &&
+       (ROLES[u.role]?ROLES[u.role].label:'').toLowerCase().indexOf(search)===-1) return false;
+    if(fRole && u.role !== fRole) return false;
+    if(fStatus==='active' && !u.active) return false;
+    if(fStatus==='inactive' && u.active) return false;
+    return true;
+  });
+
+  if(!filtered.length){
+    document.getElementById('userList').innerHTML = '<div class="empty">لا يوجد موظفون مطابقون</div>';
+    return;
+  }
+
+  document.getElementById('userList').innerHTML = filtered.map(function(u){
+    var role = ROLES[u.role] || {label:u.role, icon:'👤', color:'#64748B', desc:''};
+    return '<div class="user-row'+(u.active?'':' inactive')+'">' +
+      '<div class="avatar" style="background:'+role.color+'18;color:'+role.color+'">'+role.icon+'</div>' +
+      '<div>' +
+        '<div class="user-name">'+u.name+'</div>' +
+        '<div class="user-tags">'+(role.tags||[]).map(function(t){return '<span class="user-tag">'+t+'</span>';}).join('')+'</div>' +
+      '</div>' +
+      '<div><span class="role-badge" style="background:'+role.color+'15;color:'+role.color+'">'+role.label+'</span></div>' +
+      '<div><span class="status-badge '+(u.active?'status-active':'status-inactive')+'">'+(u.active?'نشط':'غير نشط')+'</span></div>' +
+      '<div class="row-acts">' +
+        '<button class="ai ai-tog" onclick="toggleActive(\''+u.id+'\')" title="'+(u.active?'تعطيل':'تفعيل')+'">'+(u.active?'⏸':'▶')+'</button>' +
+        '<button class="ai ai-e" onclick="openEdit(\''+u.id+'\')" title="تعديل">✏️</button>' +
+        '<button class="ai ai-d" onclick="delUser(\''+u.id+'\',\''+u.name+'\')" title="حذف">🗑</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function openAdd(){
+  document.getElementById('editId').value='';
+  document.getElementById('fName').value='';
+  document.getElementById('fRole').value='';
+  document.getElementById('modalTitle').textContent='إضافة موظف جديد';
+  document.getElementById('rolePreview').style.display='none';
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('fName').focus();
+}
+
+function openEdit(id){
+  var u = getUsers().find(function(x){return x.id===id;});
+  if(!u) return;
+  document.getElementById('editId').value = u.id;
+  document.getElementById('fName').value  = u.name;
+  document.getElementById('fRole').value  = u.role;
+  document.getElementById('modalTitle').textContent = 'تعديل: '+u.name;
+  showRolePreview(u.role);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function showRolePreview(roleKey){
+  var el = document.getElementById('rolePreview');
+  if(!roleKey || !ROLES[roleKey]){el.style.display='none'; return;}
+  var r = ROLES[roleKey];
+  document.getElementById('rolePreviewDesc').innerHTML =
+    '<div style="margin-bottom:8px;font-size:12px;color:#1E293B;font-weight:600">'+r.desc+'</div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:4px">'+(r.tags||[]).map(function(t){return '<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:'+r.color+'15;color:'+r.color+'">'+t+'</span>';}).join('')+'</div>';
+  el.style.display='block';
+}
+
+function saveUser(){
+  var id   = document.getElementById('editId').value;
+  var name = document.getElementById('fName').value.trim();
+  var role = document.getElementById('fRole').value;
+  if(!name){showToast('يرجى إدخال الاسم','err'); return;}
+  if(!role){showToast('يرجى اختيار الدور','err'); return;}
+  var users = getUsers();
+  if(id){
+    var idx = users.findIndex(function(u){return u.id===id;});
+    if(idx>-1){ users[idx].name=name; users[idx].role=role; }
+  } else {
+    users.push({id:uid(), name:name, role:role, active:true, createdAt:new Date().toISOString()});
+  }
+  saveUsers(users); closeModal(); render();
+  showToast(id ? '✅ تم التعديل' : '✅ تمت الإضافة');
+}
+
+function toggleActive(id){
+  var users = getUsers();
+  var idx = users.findIndex(function(u){return u.id===id;});
+  if(idx>-1) users[idx].active = !users[idx].active;
+  saveUsers(users); render();
+  showToast('تم تغيير الحالة');
+}
+
+function delUser(id, name){
+  if(!confirm('حذف "'+name+'" نهائياً؟')) return;
+  saveUsers(getUsers().filter(function(u){return u.id!==id;}));
+  render(); showToast('تم الحذف');
+}
+
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
+
+function showToast(msg,type){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast show'+(type?' '+type:'');
+  setTimeout(function(){el.classList.remove('show');},2500);
+}
+
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+render();
+
+window.SP_READY = function(sess){
+  var canManage = window.SP_CAN && window.SP_CAN('manageUsers');
+  if(!canManage){
+    var b = document.getElementById('addBtn');
+    if(b) b.style.display='none';
+    document.querySelectorAll('.ai-e,.ai-d,.ai-tog').forEach(function(el){el.style.display='none';});
+  }
+};
+</script>
+</body>
+</html>
+

@@ -1,0 +1,661 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير الأداء الشهري — DEXEF</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --dark:#1E293B;--dark2:#0F172A;--org:#F97316;--org2:#EA6C0A;
+  --wht:#FFFFFF;--bg:#F1F5F9;--card:#FFFFFF;
+  --txt:#1E293B;--sub:#64748B;--brd:#E2E8F0;
+  --grn:#10B981;--red:#EF4444;--yel:#F59E0B;--blu:#3B82F6;--pur:#8B5CF6;
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* ── Topbar ── */
+.topbar{background:var(--dark2);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;border-bottom:3px solid var(--org)}
+.logo{color:var(--wht);font-size:17px;font-weight:800}.logo span{color:var(--org)}
+.nav{display:flex;gap:4px}
+.nav a{color:#94A3B8;text-decoration:none;font-size:13px;padding:6px 11px;border-radius:6px;transition:.2s}
+.nav a:hover{color:var(--wht);background:rgba(255,255,255,.08)}
+.nav a.active{color:var(--wht);background:var(--org)}
+
+/* ── Page header ── */
+.ph{background:var(--dark);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ph h1{color:var(--wht);font-size:20px;font-weight:700}
+.ph p{color:#94A3B8;font-size:13px;margin-top:2px}
+.ph-btns{display:flex;gap:8px}
+.btn{padding:8px 16px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:.2s;display:flex;align-items:center;gap:6px}
+.btn-org{background:var(--org);color:var(--wht)}.btn-org:hover{background:var(--org2)}
+.btn-dark{background:rgba(255,255,255,.1);color:var(--wht);border:1px solid rgba(255,255,255,.15)}.btn-dark:hover{background:rgba(255,255,255,.18)}
+
+/* ── Selector bar ── */
+.sel-bar{background:var(--card);border-bottom:1px solid var(--brd);padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sel-bar label{font-size:13px;font-weight:700;color:var(--sub)}
+.fsel{padding:9px 14px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;background:var(--bg);color:var(--txt);cursor:pointer;outline:none;min-width:180px;transition:.2s}
+.fsel:focus{border-color:var(--org);background:var(--wht)}
+.btn-load{background:var(--org);color:var(--wht);border:none;padding:9px 20px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer}.btn-load:hover{background:var(--org2)}
+.spacer{flex:1}
+.btn-save-rep{background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;padding:9px 16px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer}.btn-save-rep:hover{background:var(--grn);color:var(--wht);border-color:var(--grn)}
+.btn-print{background:#EFF6FF;color:var(--blu);border:1px solid #BFDBFE;padding:9px 16px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer}.btn-print:hover{background:var(--blu);color:var(--wht);border-color:var(--blu)}
+
+/* ── Report area ── */
+#reportArea{padding:20px 24px 40px}
+
+/* ── Report cover ── */
+.rep-cover{background:linear-gradient(135deg,var(--dark2),#1a3a5c);border-radius:14px;padding:28px 32px;margin-bottom:18px;color:var(--wht);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.rep-cover-title h2{font-size:22px;font-weight:800;margin-bottom:6px}
+.rep-cover-title p{color:#94A3B8;font-size:13px}
+.rep-cover-meta{display:flex;gap:12px;flex-wrap:wrap}
+.rep-meta-item{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 16px;text-align:center}
+.rep-meta-item .val{font-size:20px;font-weight:800;color:var(--org)}
+.rep-meta-item .lbl{font-size:11px;color:#94A3B8;margin-top:2px}
+
+/* ── Section header ── */
+.sec-hdr{display:flex;align-items:center;gap:10px;margin:20px 0 12px;padding-bottom:10px;border-bottom:2px solid var(--brd)}
+.sec-hdr h3{font-size:15px;font-weight:800;color:var(--dark)}
+.sec-badge{background:var(--org);color:var(--wht);font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px}
+
+/* ── KPI row ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi-box{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:16px;text-align:center;position:relative}
+.kpi-box .icon{font-size:24px;margin-bottom:6px}
+.kpi-box .val{font-size:26px;font-weight:800;line-height:1}
+.kpi-box .lbl{font-size:11px;color:var(--sub);margin-top:4px}
+.kpi-box .change{font-size:11px;font-weight:700;margin-top:6px}
+.up{color:var(--grn)}.dn{color:var(--red)}.nt{color:var(--sub)}
+.kpi-box.editable .val{cursor:text;border-bottom:2px dashed var(--brd);display:inline-block;min-width:60px}
+.kpi-box.editable .val:focus{outline:none;border-bottom-color:var(--org)}
+
+/* ── Two col grid ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px}
+
+/* ── Card ── */
+.rcard{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:18px}
+.rcard h4{font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+
+/* ── Editable field ── */
+.ef{margin-bottom:12px}
+.ef label{font-size:11px;font-weight:700;color:var(--sub);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.ef input,.ef textarea,.ef select{width:100%;padding:8px 12px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--txt);background:#FAFBFC;outline:none;transition:.2s}
+.ef input:focus,.ef textarea:focus,.ef select:focus{border-color:var(--org);background:var(--wht);box-shadow:0 0 0 3px rgba(249,115,22,.08)}
+.ef textarea{resize:vertical;min-height:80px}
+.ef-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ── Platform bars ── */
+.plat-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.plat-name{width:80px;font-size:12px;font-weight:600;color:var(--sub);flex-shrink:0}
+.plat-bar-wrap{flex:1;background:#F1F5F9;border-radius:4px;height:10px;overflow:hidden}
+.plat-bar{height:100%;border-radius:4px;transition:.4s}
+.plat-num{font-size:12px;font-weight:700;width:50px;text-align:left}
+
+/* ── Rating stars ── */
+.rating-wrap{display:flex;gap:8px;margin-top:8px}
+.star{font-size:24px;cursor:pointer;transition:.15s;user-select:none}
+.star:hover{transform:scale(1.2)}
+.rating-lbl{margin-top:8px;font-size:12px;font-weight:700;color:var(--sub)}
+
+/* ── Progress bar ── */
+.prog-wrap{margin-bottom:12px}
+.prog-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.prog-head span:first-child{font-weight:600}
+.prog-head span:last-child{font-weight:800}
+.prog-bg{background:#F1F5F9;border-radius:6px;height:10px;overflow:hidden}
+.prog-bar{height:100%;border-radius:6px;transition:.4s}
+
+/* ── Next month plan ── */
+.plan-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--brd)}
+.plan-item:last-child{border-bottom:none}
+.plan-num{width:24px;height:24px;border-radius:6px;background:var(--org);color:var(--wht);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px}
+.plan-text{flex:1;font-size:13px;outline:none;min-height:20px}
+.plan-text:focus{background:#FFF7ED;border-radius:4px;padding:2px 6px}
+.add-plan{background:transparent;border:2px dashed var(--brd);border-radius:8px;width:100%;padding:8px;font-family:'Cairo',sans-serif;font-size:12px;color:var(--sub);cursor:pointer;margin-top:8px;transition:.2s}
+.add-plan:hover{border-color:var(--org);color:var(--org)}
+
+/* ── Overall score ── */
+.score-card{background:linear-gradient(135deg,var(--dark),#1a3a5c);border-radius:14px;padding:24px;text-align:center;color:var(--wht);margin-bottom:18px}
+.score-num{font-size:64px;font-weight:800;color:var(--org);line-height:1}
+.score-lbl{font-size:14px;color:#94A3B8;margin-top:4px}
+.score-sub{font-size:12px;margin-top:12px;color:#CBD5E1}
+.score-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.sc-cat{background:rgba(255,255,255,.07);border-radius:10px;padding:10px}
+.sc-cat-val{font-size:20px;font-weight:800}
+.sc-cat-lbl{font-size:10px;color:#94A3B8;margin-top:3px}
+
+/* ── Reports list ── */
+.reports-list{margin-bottom:18px}
+.rep-item{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.rep-item:hover{border-color:var(--org);box-shadow:0 2px 10px rgba(249,115,22,.1)}
+.rep-item-icon{font-size:24px}
+.rep-item-info{flex:1}
+.rep-item-title{font-size:14px;font-weight:700}
+.rep-item-meta{font-size:11px;color:var(--sub);margin-top:2px}
+.rep-item-del{width:30px;height:30px;border:none;border-radius:7px;background:#FEF2F2;color:var(--red);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.rep-item-del:hover{background:var(--red);color:var(--wht)}
+
+/* ── Empty state ── */
+.empty-state{text-align:center;padding:60px 24px;color:var(--sub)}
+.empty-state .ic{font-size:52px;margin-bottom:14px}
+.empty-state h3{font-size:17px;font-weight:700;color:var(--txt);margin-bottom:8px}
+.empty-state p{font-size:13px;margin-bottom:20px}
+
+/* alert */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--grn);color:var(--wht);padding:11px 22px;border-radius:10px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}.toast.err{background:var(--red)}
+
+/* ── Print styles ── */
+@media print{
+  .topbar,.ph,.sel-bar,.ph-btns,.btn-save-rep,.btn-print,.add-plan,.rep-item-del{display:none!important}
+  body{background:var(--wht)}
+  #reportArea{padding:10px}
+  .rep-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .score-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <a href="index.html" class="logo" style="text-decoration:none">🚀 <span>DEXEF</span> Agency</a>
+  <nav class="nav">
+    <a href="gm-dashboard.html">🏠 الرئيسية</a>
+    <a href="client-database.html">👥 العملاء</a>
+    <a href="content-calendar.html">📅 المحتوى</a>
+    <a href="task-board.html">✅ المهام</a>
+    <a href="payment-tracker.html">💰 المدفوعات</a>
+    <a href="monthly-report.html" class="active">📊 التقارير</a>
+  </nav>
+</div>
+
+<!-- Page header -->
+<div class="ph">
+  <div>
+    <h1>📊 تقرير الأداء الشهري</h1>
+    <p>إنشاء وحفظ تقارير أداء مفصّلة لكل عميل كل شهر</p>
+  </div>
+  <div class="ph-btns">
+    <button class="btn btn-dark" onclick="showList()">📂 التقارير المحفوظة</button>
+    <button class="btn btn-org" onclick="showNew()">+ تقرير جديد</button>
+  </div>
+</div>
+
+<!-- Selector bar -->
+<div class="sel-bar">
+  <label>العميل:</label>
+  <select class="fsel" id="selClient"><option value="">— اختر العميل —</option></select>
+  <label>الشهر:</label>
+  <input type="month" class="fsel" id="selMonth" style="min-width:160px">
+  <button class="btn-load" onclick="loadReport()">⚡ تحميل / إنشاء تقرير</button>
+  <div class="spacer"></div>
+  <button class="btn-save-rep" id="btnSave" style="display:none" onclick="saveReport()">💾 حفظ التقرير</button>
+  <button class="btn-print"    id="btnPrint" style="display:none" onclick="window.print()">🖨️ طباعة</button>
+</div>
+
+<!-- Report area -->
+<div id="reportArea">
+  <!-- Default: show list or empty state -->
+  <div id="listView"></div>
+  <div id="emptyState" class="empty-state">
+    <div class="ic">📊</div>
+    <h3>اختر عميل وشهر لبدء التقرير</h3>
+    <p>اختر العميل والشهر من القائمة أعلاه ثم اضغط "تحميل / إنشاء تقرير"</p>
+  </div>
+  <div id="repContent" style="display:none"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RKEY='sp_reports', CKEY='sp_clients', PKEY='sp_posts', TKEY='sp_tasks', IKEY='sp_invoices';
+
+let clients   = JSON.parse(localStorage.getItem(CKEY)||'[]');
+let allReports= JSON.parse(localStorage.getItem(RKEY)||'[]');
+let curReport = null;
+
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function monLbl(m){ if(!m) return '—'; const [y,mn]=m.split('-'); return `${MONTHS[+mn-1]} ${y}`; }
+function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5)}
+
+// ── Populate client dropdown ───────────────────
+function populateClients(){
+  const sel=document.getElementById('selClient');
+  sel.innerHTML='<option value="">— اختر العميل —</option>'+
+    clients.map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+}
+
+// ── Set default month (current) ───────────────
+function setDefaultMonth(){
+  const d=new Date(); const y=d.getFullYear(), m=d.getMonth()+1;
+  document.getElementById('selMonth').value=`${y}-${String(m).padStart(2,'0')}`;
+}
+
+// ── Pull auto data ────────────────────────────
+function pullAutoData(clientName, mon){
+  const posts  =JSON.parse(localStorage.getItem(PKEY)||'[]');
+  const tasks  =JSON.parse(localStorage.getItem(TKEY)||'[]');
+  const invoices=JSON.parse(localStorage.getItem(IKEY)||'[]');
+  const clientData=clients.find(c=>c.name===clientName)||{};
+
+  const mPosts=posts.filter(p=>p.client===clientName&&p.date&&p.date.startsWith(mon));
+  const published=mPosts.filter(p=>p.status==='published').length;
+  const total=mPosts.length;
+
+  const mInv=invoices.find(i=>i.client===clientName&&i.mon===mon);
+  const payStatus=mInv?mInv.status:'—';
+  const payAmt=mInv?+mInv.amount||0:+clientData.value||0;
+
+  const mTasks=tasks.filter(t=>t.client===clientName);
+  const doneTasks=mTasks.filter(t=>t.status==='done').length;
+
+  return {published, total, payStatus, payAmt, doneTasks, clientData, mPosts};
+}
+
+// ── Load / create report ──────────────────────
+function loadReport(){
+  const clientName=document.getElementById('selClient').value;
+  const mon=document.getElementById('selMonth').value;
+  if(!clientName||!mon){showToast('يرجى اختيار العميل والشهر','err');return;}
+
+  // check if saved report exists
+  let rep=allReports.find(r=>r.client===clientName&&r.mon===mon);
+  if(!rep){
+    // create new
+    const auto=pullAutoData(clientName,mon);
+    const c=auto.clientData;
+    rep={
+      id:uid(), client:clientName, mon,
+      am:c.am||'', pkg:c.pkg||'', value:auto.payAmt,
+      payStatus:auto.payStatus,
+      // content
+      postsPlanned:auto.total||0, postsPublished:auto.published||0,
+      postsStories:0, postsReels:0, postsCarousel:0, postsStatic:0,
+      fbPosts:0, igPosts:0, ttPosts:0,
+      // engagement
+      totalReach:0, totalImpressions:0, totalEngagement:0, newFollowers:0, engRate:0,
+      // ads
+      adsBudget:+c.adsBudget||0, adsSpend:0, adsReach:0, adsClicks:0, adsLeads:0, adsSales:0, adsCPL:0,
+      // ratings
+      contentRating:4, responseRating:4, resultsRating:4, overallRating:4,
+      // notes
+      achievements:'', challenges:'', clientFeedback:'', nextMonthPlan:['','',''],
+      // meta
+      created:new Date().toISOString().split('T')[0], saved:false
+    };
+  }
+  curReport=rep;
+  renderReport(rep);
+  document.getElementById('btnSave').style.display='';
+  document.getElementById('btnPrint').style.display='';
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('listView').style.display='none';
+  document.getElementById('repContent').style.display='block';
+}
+
+// ── Render full report ────────────────────────
+function renderReport(r){
+  const pct=r.postsPlanned>0?Math.round((r.postsPublished/r.postsPlanned)*100):0;
+  const adsEff=r.adsLeads>0?Math.round(r.adsSpend/r.adsLeads):0;
+  const overallScore=Math.round((r.contentRating+r.responseRating+r.resultsRating+r.overallRating)/4*20);
+  const scoreLabel=overallScore>=90?'ممتاز 🏆':overallScore>=75?'جيد جداً ⭐':overallScore>=60?'جيد 👍':overallScore>=50?'مقبول':'يحتاج تطوير';
+
+  document.getElementById('repContent').innerHTML=`
+
+  <!-- Cover -->
+  <div class="rep-cover">
+    <div class="rep-cover-title">
+      <h2>📊 تقرير الأداء الشهري</h2>
+      <p>${r.client} · ${monLbl(r.mon)}</p>
+      <p style="margin-top:6px;font-size:12px">الأكونت مانجر: ${r.am||'—'} &nbsp;|&nbsp; الباكيدج: ${(r.pkg||'').toUpperCase()||'—'} &nbsp;|&nbsp; قيمة الخدمة: ${(+r.value||0).toLocaleString('ar-EG')} ج/شهر</p>
+    </div>
+    <div class="rep-cover-meta">
+      <div class="rep-meta-item"><div class="val">${r.postsPublished}</div><div class="lbl">بوست منشور</div></div>
+      <div class="rep-meta-item"><div class="val">${(+r.totalReach||0).toLocaleString('ar-EG')}</div><div class="lbl">إجمالي الوصول</div></div>
+      <div class="rep-meta-item"><div class="val">${(+r.newFollowers||0)}</div><div class="lbl">متابع جديد</div></div>
+      <div class="rep-meta-item"><div class="val">${overallScore}%</div><div class="lbl">التقييم العام</div></div>
+    </div>
+  </div>
+
+  <!-- Overall score -->
+  <div class="score-card">
+    <div class="score-num">${overallScore}%</div>
+    <div class="score-lbl">${scoreLabel}</div>
+    <div class="score-cats">
+      ${[['المحتوى',r.contentRating],['الاستجابة',r.responseRating],['النتائج',r.resultsRating],['الرضا العام',r.overallRating]].map(([l,v])=>`
+        <div class="sc-cat"><div class="sc-cat-val">${v*20}%</div><div class="sc-cat-lbl">${l}</div></div>`).join('')}
+    </div>
+    <div class="score-sub">التقييم مبني على: جودة المحتوى + سرعة الاستجابة + النتائج المحققة + الرضا العام</div>
+  </div>
+
+  <!-- Content KPIs -->
+  <div class="sec-hdr"><span>📋</span><h3>أداء المحتوى</h3><span class="sec-badge">Content</span></div>
+  <div class="kpi-row">
+    <div class="kpi-box">
+      <div class="icon">📝</div>
+      <div class="val" contenteditable="true" onblur="upd('postsPlanned',this.textContent)">${r.postsPlanned}</div>
+      <div class="lbl">بوست مخطط</div>
+    </div>
+    <div class="kpi-box">
+      <div class="icon">✅</div>
+      <div class="val" style="color:var(--grn)" contenteditable="true" onblur="upd('postsPublished',this.textContent)">${r.postsPublished}</div>
+      <div class="lbl">بوست منشور</div>
+      <div class="change ${pct>=80?'up':pct>=60?'nt':'dn'}">${pct}% من الخطة</div>
+    </div>
+    <div class="kpi-box">
+      <div class="icon">🎬</div>
+      <div class="val" contenteditable="true" onblur="upd('postsReels',this.textContent)">${r.postsReels}</div>
+      <div class="lbl">ريلز / فيديو</div>
+    </div>
+    <div class="kpi-box">
+      <div class="icon">📖</div>
+      <div class="val" contenteditable="true" onblur="upd('postsStories',this.textContent)">${r.postsStories}</div>
+      <div class="lbl">ستوري</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="rcard">
+      <h4>📱 توزيع البوستات على المنصات</h4>
+      ${[['Facebook','#1877F2',r.fbPosts,'fbPosts'],['Instagram','#E1306C',r.igPosts,'igPosts'],['TikTok','#000000',r.ttPosts,'ttPosts']].map(([p,c,v,k])=>{
+        const max=Math.max(r.fbPosts,r.igPosts,r.ttPosts,1);
+        return `<div class="plat-row">
+          <span class="plat-name" style="color:${c}">${p}</span>
+          <div class="plat-bar-wrap"><div class="plat-bar" style="width:${(v/max)*100}%;background:${c}"></div></div>
+          <span class="plat-num" contenteditable="true" onblur="upd('${k}',this.textContent);renderReport(curReport)">${v}</span>
+        </div>`;
+      }).join('')}
+      <div style="margin-top:12px" class="ef">
+        <label>ملاحظات المحتوى</label>
+        <textarea onblur="upd('contentNote',this.value)" placeholder="أنواع البوستات الأكثر تفاعلاً، أفضل وقت نشر...">${r.contentNote||''}</textarea>
+      </div>
+    </div>
+    <div class="rcard">
+      <h4>📈 تقدم الخطة الشهرية</h4>
+      ${[['البوستات المنشورة',r.postsPublished,r.postsPlanned,'#10B981'],['الريلز',r.postsReels,r.postsReels+2||4,'#F59E0B'],['الستوري',r.postsStories,r.postsStories+5||20,'#3B82F6']].map(([l,v,t,c])=>{
+        const p2=t>0?Math.min(Math.round((v/t)*100),100):0;
+        return `<div class="prog-wrap">
+          <div class="prog-head"><span>${l}</span><span>${v} / ${t}</span></div>
+          <div class="prog-bg"><div class="prog-bar" style="width:${p2}%;background:${c}"></div></div>
+        </div>`;
+      }).join('')}
+      <div class="ef" style="margin-top:14px">
+        <label>تقييم جودة المحتوى</label>
+        <div class="rating-wrap" id="contentStars">${starHTML('contentRating',r.contentRating)}</div>
+        <div class="rating-lbl" id="contentRatingLbl">${ratingLbl(r.contentRating)}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Engagement -->
+  <div class="sec-hdr"><span>💬</span><h3>التفاعل والوصول</h3><span class="sec-badge">Engagement</span></div>
+  <div class="kpi-row">
+    <div class="kpi-box">
+      <div class="icon">👁️</div>
+      <div class="val" style="font-size:18px" contenteditable="true" onblur="upd('totalReach',this.textContent)">${(+r.totalReach||0).toLocaleString('ar-EG')}</div>
+      <div class="lbl">إجمالي الوصول</div>
+    </div>
+    <div class="kpi-box">
+      <div class="icon">📊</div>
+      <div class="val" style="font-size:18px" contenteditable="true" onblur="upd('totalImpressions',this.textContent)">${(+r.totalImpressions||0).toLocaleString('ar-EG')}</div>
+      <div class="lbl">الانطباعات</div>
+    </div>
+    <div class="kpi-box">
+      <div class="icon">❤️</div>
+      <div class="val" style="font-size:18px" contenteditable="true" onblur="upd('totalEngagement',this.textContent)">${(+r.totalEngagement||0).toLocaleString('ar-EG')}</div>
+      <div class="lbl">إجمالي التفاعل</div>
+      <div class="change nt">${r.engRate||0}% معدل التفاعل</div>
+    </div>
+    <div class="kpi-box">
+      <div class="icon">👥</div>
+      <div class="val" style="color:var(--grn)" contenteditable="true" onblur="upd('newFollowers',this.textContent)">${r.newFollowers||0}</div>
+      <div class="lbl">متابع جديد</div>
+    </div>
+  </div>
+  <div class="rcard" style="margin-bottom:18px">
+    <div class="ef-row">
+      <div class="ef"><label>معدل التفاعل Engagement Rate %</label><input type="number" step="0.01" value="${r.engRate||0}" onchange="upd('engRate',this.value)" placeholder="مثال: 3.5"></div>
+      <div class="ef"><label>أفضل بوست هذا الشهر</label><input type="text" value="${r.bestPost||''}" onchange="upd('bestPost',this.value)" placeholder="رابط أو وصف البوست الأكثر تفاعلاً"></div>
+    </div>
+    <div class="ef"><label>تحليل التفاعل والملاحظات</label><textarea onchange="upd('engNote',this.value)" placeholder="تحليل نتائج التفاعل، المنصة الأقوى، نوع المحتوى الأفضل...">${r.engNote||''}</textarea></div>
+  </div>
+
+  <!-- Paid Ads -->
+  <div class="sec-hdr"><span>📣</span><h3>نتائج الإعلانات المدفوعة</h3><span class="sec-badge">Paid Ads</span></div>
+  <div class="kpi-row">
+    <div class="kpi-box">
+      <div class="icon">💰</div>
+      <div class="val" style="font-size:18px" contenteditable="true" onblur="upd('adsSpend',this.textContent)">${(+r.adsSpend||0).toLocaleString('ar-EG')}</div>
+      <div class="lbl">إجمالي الإنفاق (ج)</div>
+      <div class="change nt">ميزانية: ${(+r.adsBudget||0).toLocaleString('ar-EG')} ج</div>
+    </div>
+    <div class="kpi-box">
+      <div class="icon">👁️</div>
+      <div class="val" style="font-size:18px" contenteditable="true" onblur="upd('adsReach',this.textContent)">${(+r.adsReach||0).toLocaleString('ar-EG')}</div>
+      <div class="lbl">وصول الإعلانات</div>
+    </div>
+    <div class="kpi-box">
+      <div class="icon">🖱️</div>
+      <div class="val" style="font-size:18px" contenteditable="true" onblur="upd('adsClicks',this.textContent)">${(+r.adsClicks||0).toLocaleString('ar-EG')}</div>
+      <div class="lbl">نقرات</div>
+      <div class="change nt">${r.adsSpend&&r.adsClicks?'CPC: '+(r.adsSpend/r.adsClicks).toFixed(2)+' ج':''}</div>
+    </div>
+    <div class="kpi-box">
+      <div class="icon">🎯</div>
+      <div class="val" style="color:var(--grn)" contenteditable="true" onblur="upd('adsLeads',this.textContent)">${r.adsLeads||0}</div>
+      <div class="lbl">ليدز / مبيعات</div>
+      <div class="change ${adsEff>0?'nt':'nt'}">${adsEff>0?'CPL: '+adsEff.toLocaleString('ar-EG')+' ج':''}</div>
+    </div>
+  </div>
+  <div class="rcard" style="margin-bottom:18px">
+    <div class="ef-row">
+      <div class="ef"><label>ميزانية الإعلانات (ج)</label><input type="number" value="${r.adsBudget||0}" onchange="upd('adsBudget',this.value)" placeholder="0"></div>
+      <div class="ef"><label>مبيعات مباشرة من الإعلانات</label><input type="number" value="${r.adsSales||0}" onchange="upd('adsSales',this.value)" placeholder="0"></div>
+    </div>
+    <div class="ef"><label>تحليل الإعلانات وأبرز الحملات</label><textarea onchange="upd('adsNote',this.value)" placeholder="أفضل إعلان أداءً، نتائج كل حملة، توصيات الشهر القادم...">${r.adsNote||''}</textarea></div>
+  </div>
+
+  <!-- Account Management -->
+  <div class="sec-hdr"><span>👤</span><h3>ملاحظات إدارة الحساب</h3><span class="sec-badge">Account</span></div>
+  <div class="two-col" style="margin-bottom:18px">
+    <div class="rcard">
+      <h4>🏆 أبرز الإنجازات هذا الشهر</h4>
+      <div class="ef">
+        <textarea onchange="upd('achievements',this.value)" placeholder="أهم النتائج والإنجازات المحققة هذا الشهر...">${r.achievements||''}</textarea>
+      </div>
+      <h4 style="margin-top:14px">⚠️ التحديات والمشكلات</h4>
+      <div class="ef">
+        <textarea onchange="upd('challenges',this.value)" placeholder="المشكلات التي واجهناها وكيف تعاملنا معها...">${r.challenges||''}</textarea>
+      </div>
+    </div>
+    <div class="rcard">
+      <h4>💬 ملاحظات العميل</h4>
+      <div class="ef">
+        <textarea onchange="upd('clientFeedback',this.value)" placeholder="ما قاله العميل — ملاحظاته وآراءه هذا الشهر..." style="min-height:100px">${r.clientFeedback||''}</textarea>
+      </div>
+      <h4 style="margin-top:14px">💰 حالة السداد</h4>
+      <div class="ef">
+        <select onchange="upd('payStatus',this.value)">
+          <option value="paid"    ${r.payStatus==='paid'?'selected':''}>✅ مدفوع</option>
+          <option value="pending" ${r.payStatus==='pending'?'selected':''}>⏳ في الانتظار</option>
+          <option value="partial" ${r.payStatus==='partial'?'selected':''}>💛 مدفوع جزئياً</option>
+          <option value="overdue" ${r.payStatus==='overdue'?'selected':''}>❗ متأخر</option>
+        </select>
+      </div>
+      <div class="ef"><label>ملاحظة السداد</label><input type="text" value="${r.payNote||''}" onchange="upd('payNote',this.value)" placeholder="تاريخ السداد — طريقة الدفع..."></div>
+    </div>
+  </div>
+
+  <!-- Ratings -->
+  <div class="sec-hdr"><span>⭐</span><h3>التقييم الشهري</h3><span class="sec-badge">Rating</span></div>
+  <div class="three-col" style="margin-bottom:18px">
+    ${[['responseRating','🚀','سرعة الاستجابة'],['resultsRating','🎯','جودة النتائج'],['overallRating','🏆','الرضا العام']].map(([k,ic,lbl2])=>`
+      <div class="rcard" style="text-align:center">
+        <h4 style="justify-content:center">${ic} ${lbl2}</h4>
+        <div class="rating-wrap" style="justify-content:center" id="${k}Stars">${starHTML(k,r[k])}</div>
+        <div class="rating-lbl" id="${k}Lbl">${ratingLbl(r[k])}</div>
+      </div>`).join('')}
+  </div>
+
+  <!-- Next month plan -->
+  <div class="sec-hdr"><span>🗓️</span><h3>خطة الشهر القادم</h3><span class="sec-badge">Next Month</span></div>
+  <div class="rcard" style="margin-bottom:18px">
+    <h4>📌 أهداف وخطوات الشهر القادم</h4>
+    <div id="planItems">
+      ${(r.nextMonthPlan||['','']).map((t,i)=>`
+        <div class="plan-item">
+          <div class="plan-num">${i+1}</div>
+          <div class="plan-text" contenteditable="true" onblur="updPlan(${i},this.textContent)">${t}</div>
+        </div>`).join('')}
+    </div>
+    <button class="add-plan" onclick="addPlanItem()">+ إضافة هدف</button>
+  </div>
+
+  `;
+
+  // init star listeners
+  ['contentRating','responseRating','resultsRating','overallRating'].forEach(k=>initStars(k));
+}
+
+// ── Stars ─────────────────────────────────────
+function starHTML(k,val){
+  return [1,2,3,4,5].map(i=>`<span class="star" data-k="${k}" data-v="${i}" onclick="setStar('${k}',${i})">${i<=val?'⭐':'☆'}</span>`).join('');
+}
+function ratingLbl(v){ return ['','ضعيف','مقبول','جيد','جيد جداً','ممتاز'][v]||''; }
+function initStars(k){
+  const el=document.getElementById(k+'Stars'); if(!el) return;
+  el.querySelectorAll('.star').forEach(s=>{
+    s.addEventListener('mouseover',()=>{
+      const v=+s.dataset.v;
+      el.querySelectorAll('.star').forEach((s2,i)=>s2.textContent=i<v?'⭐':'☆');
+    });
+    s.addEventListener('mouseleave',()=>{
+      const v=curReport[k]||0;
+      el.querySelectorAll('.star').forEach((s2,i)=>s2.textContent=i<v?'⭐':'☆');
+    });
+  });
+}
+function setStar(k,v){
+  curReport[k]=v;
+  document.getElementById(k+'Stars').innerHTML=starHTML(k,v);
+  const lblEl=document.getElementById(k+'Lbl')||document.getElementById(k.replace('Rating','')+'RatingLbl');
+  if(lblEl) lblEl.textContent=ratingLbl(v);
+  initStars(k);
+  // re-render score
+  const overallScore=Math.round((curReport.contentRating+curReport.responseRating+curReport.resultsRating+curReport.overallRating)/4*20);
+  document.querySelector('.score-num').textContent=overallScore+'%';
+  document.querySelector('.score-lbl').textContent=overallScore>=90?'ممتاز 🏆':overallScore>=75?'جيد جداً ⭐':overallScore>=60?'جيد 👍':overallScore>=50?'مقبول':'يحتاج تطوير';
+}
+
+// ── Update field ──────────────────────────────
+function upd(k,v){
+  if(!curReport) return;
+  const num=['postsPlanned','postsPublished','postsReels','postsStories','postsCarousel','postsStatic','fbPosts','igPosts','ttPosts','totalReach','totalImpressions','totalEngagement','newFollowers','engRate','adsSpend','adsReach','adsClicks','adsLeads','adsSales','adsBudget','adsCPL'];
+  curReport[k]=num.includes(k)?+(v.toString().replace(/,/g,''))||0:v;
+}
+function updPlan(i,v){ if(curReport&&curReport.nextMonthPlan) curReport.nextMonthPlan[i]=v; }
+function addPlanItem(){
+  if(!curReport) return;
+  curReport.nextMonthPlan.push('');
+  const i=curReport.nextMonthPlan.length-1;
+  const div=document.createElement('div'); div.className='plan-item';
+  div.innerHTML=`<div class="plan-num">${i+1}</div><div class="plan-text" contenteditable="true" onblur="updPlan(${i},this.textContent)"></div>`;
+  document.getElementById('planItems').appendChild(div);
+  div.querySelector('.plan-text').focus();
+}
+
+// ── Save ──────────────────────────────────────
+function saveReport(){
+  if(!curReport){showToast('لا يوجد تقرير لحفظه','err');return;}
+  curReport.saved=true; curReport.savedAt=new Date().toISOString();
+  const idx=allReports.findIndex(r=>r.id===curReport.id);
+  if(idx>-1) allReports[idx]=curReport; else allReports.unshift(curReport);
+  localStorage.setItem(RKEY,JSON.stringify(allReports));
+  showToast('✅ تم حفظ التقرير بنجاح');
+}
+
+// ── List view ─────────────────────────────────
+function showList(){
+  allReports=JSON.parse(localStorage.getItem(RKEY)||'[]');
+  document.getElementById('repContent').style.display='none';
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('btnSave').style.display='none';
+  document.getElementById('btnPrint').style.display='none';
+  const el=document.getElementById('listView');
+  el.style.display='block';
+  if(!allReports.length){
+    el.innerHTML=`<div class="empty-state"><div class="ic">📂</div><h3>لا توجد تقارير محفوظة</h3><p>أنشئ تقريرك الأول بالضغط على "تقرير جديد"</p></div>`;
+    return;
+  }
+  el.innerHTML=`<div style="padding:16px 0 4px"><h3 style="font-size:15px;font-weight:700;padding:0 4px;margin-bottom:12px">📂 التقارير المحفوظة (${allReports.length})</h3>`+
+  allReports.map(r=>`
+    <div class="rep-item" onclick="loadSaved('${r.id}')">
+      <span class="rep-item-icon">📊</span>
+      <div class="rep-item-info">
+        <div class="rep-item-title">${r.client} — ${monLbl(r.mon)}</div>
+        <div class="rep-item-meta">أكونت مانجر: ${r.am||'—'} · حُفظ: ${r.savedAt?new Date(r.savedAt).toLocaleDateString('ar-EG',{month:'short',day:'numeric',year:'numeric'}):'لم يُحفظ'}</div>
+      </div>
+      <button class="rep-item-del" onclick="delReport('${r.id}');event.stopPropagation()">🗑</button>
+    </div>`).join('')+'</div>';
+}
+
+function loadSaved(id){
+  const r=allReports.find(x=>x.id===id); if(!r) return;
+  curReport=r;
+  document.getElementById('selClient').value=r.client;
+  document.getElementById('selMonth').value=r.mon;
+  renderReport(r);
+  document.getElementById('listView').style.display='none';
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('repContent').style.display='block';
+  document.getElementById('btnSave').style.display='';
+  document.getElementById('btnPrint').style.display='';
+}
+
+function delReport(id){
+  if(!confirm('حذف هذا التقرير؟')) return;
+  allReports=allReports.filter(r=>r.id!==id);
+  localStorage.setItem(RKEY,JSON.stringify(allReports));
+  showList(); showToast('🗑 تم حذف التقرير');
+}
+
+function showNew(){
+  document.getElementById('listView').style.display='none';
+  document.getElementById('repContent').style.display='none';
+  document.getElementById('btnSave').style.display='none';
+  document.getElementById('btnPrint').style.display='none';
+  document.getElementById('emptyState').style.display='block';
+  curReport=null;
+}
+
+function showToast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast show '+(type==='err'?'err':'');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── Init ──────────────────────────────────────
+populateClients();
+setDefaultMonth();
+showList();
+</script>
+<script src="sp-nav.js"></script>
+<script>
+window.SP_READY = function(sess) {
+  var vo = window.SP_VIEW_ONLY && window.SP_VIEW_ONLY('monthly-report');
+  if (vo) {
+    ['btnSave','btnPrint'].forEach(function(id){
+      var el=document.getElementById(id); if(el) el.style.display='none';
+    });
+    document.querySelectorAll('.add-plan,.rep-item-del').forEach(function(el){ el.style.display='none'; });
+    document.body.insertAdjacentHTML('afterbegin',
+      '<div style="position:fixed;top:63px;right:224px;left:0;z-index:9000;background:#FFF7ED;border-bottom:2px solid #F97316;padding:8px 20px;font-family:Cairo,sans-serif;font-size:13px;font-weight:700;color:#92400E;display:flex;align-items:center;gap:8px">'+
+      '🔒 وضع العرض فقط — لا يمكنك تعديل أو حفظ التقارير</div>');
+  }
+};
+</script></body>
+</html>
+

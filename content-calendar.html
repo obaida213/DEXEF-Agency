@@ -1,0 +1,762 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كاليندر المحتوى — DEXEF</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --dark:#1E293B;--dark2:#0F172A;--org:#F97316;--org2:#EA6C0A;
+  --wht:#FFFFFF;--bg:#F1F5F9;--card:#FFFFFF;
+  --txt:#1E293B;--sub:#64748B;--brd:#E2E8F0;
+  --grn:#10B981;--red:#EF4444;--yel:#F59E0B;--blu:#3B82F6;--pur:#8B5CF6;--pnk:#EC4899;
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* ── Topbar ── */
+.topbar{background:var(--dark2);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200;border-bottom:3px solid var(--org)}
+.logo{color:var(--wht);font-size:17px;font-weight:800}.logo span{color:var(--org)}
+.nav{display:flex;gap:4px}
+.nav a{color:#94A3B8;text-decoration:none;font-size:13px;padding:6px 11px;border-radius:6px;transition:.2s}
+.nav a:hover{color:var(--wht);background:rgba(255,255,255,.08)}
+.nav a.active{color:var(--wht);background:var(--org)}
+
+/* ── Page header ── */
+.ph{background:var(--dark);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ph h1{color:var(--wht);font-size:20px;font-weight:700}
+.ph p{color:#94A3B8;font-size:13px;margin-top:2px}
+.ph-right{display:flex;gap:10px;align-items:center}
+
+/* ── Stats ── */
+.stats{display:flex;gap:12px;padding:16px 24px;overflow-x:auto}
+.sc{background:var(--card);border-radius:10px;padding:14px 18px;border:1px solid var(--brd);display:flex;align-items:center;gap:12px;min-width:160px;flex:1}
+.sc-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.sc-num{font-size:22px;font-weight:800;line-height:1}
+.sc-lbl{font-size:11px;color:var(--sub);margin-top:2px}
+
+/* ── Controls ── */
+.controls{padding:0 24px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.month-nav{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:6px 14px}
+.month-nav button{background:none;border:none;cursor:pointer;font-size:16px;color:var(--sub);padding:2px 6px;border-radius:5px;transition:.15s}
+.month-nav button:hover{background:var(--bg);color:var(--txt)}
+.month-lbl{font-size:15px;font-weight:700;color:var(--dark);min-width:130px;text-align:center}
+.fsel{padding:8px 12px;border:1px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;background:var(--card);color:var(--txt);cursor:pointer;outline:none}
+.fsel:focus{border-color:var(--org)}
+.view-btns{display:flex;gap:2px;background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:3px}
+.vbtn{padding:6px 14px;border:none;border-radius:6px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;background:transparent;color:var(--sub);transition:.15s}
+.vbtn.on{background:var(--card);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.btn-add{background:var(--org);color:var(--wht);border:none;padding:9px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.2s;white-space:nowrap}
+.btn-add:hover{background:var(--org2)}
+.spacer{flex:1}
+
+/* ── Calendar Grid ── */
+.cal-wrap{padding:0 24px 24px}
+.cal{background:var(--card);border-radius:14px;border:1px solid var(--brd);overflow:hidden}
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);background:var(--dark)}
+.cal-head div{padding:10px;text-align:center;color:#94A3B8;font-size:12px;font-weight:600}
+.cal-head div:first-child{color:#EF4444}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-day{min-height:120px;padding:8px;border-left:1px solid var(--brd);border-bottom:1px solid var(--brd);position:relative;cursor:pointer;transition:.1s}
+.cal-day:hover{background:#FAFBFC}
+.cal-day:nth-child(7n){border-left:none}
+.cal-day.other{background:#FAFAFA}
+.cal-day.other .day-num{color:#CBD5E1}
+.cal-day.today{background:#FFF7ED}
+.cal-day.today .day-num{background:var(--org);color:var(--wht);border-radius:50%}
+.day-num{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--dark);margin-bottom:6px}
+.day-posts{display:flex;flex-direction:column;gap:3px}
+.post-chip{border-radius:5px;padding:3px 7px;font-size:10px;font-weight:600;display:flex;align-items:center;gap:4px;cursor:pointer;transition:.15s;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.post-chip:hover{opacity:.85;transform:scale(1.02)}
+.more-chip{font-size:10px;color:var(--sub);padding:2px 4px;cursor:pointer}
+.more-chip:hover{color:var(--txt)}
+.add-day{position:absolute;bottom:4px;left:4px;width:20px;height:20px;border-radius:50%;background:transparent;border:1.5px dashed var(--brd);color:var(--sub);font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:.2s}
+.cal-day:hover .add-day{opacity:1}
+.add-day:hover{background:var(--org);border-color:var(--org);color:var(--wht)}
+
+/* ── List view ── */
+.list-wrap{padding:0 24px 24px}
+.list-group{margin-bottom:16px}
+.list-group-head{background:var(--dark);color:var(--wht);padding:10px 16px;border-radius:10px 10px 0 0;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.list-tbl{width:100%;border-collapse:collapse;background:var(--card);border-radius:0 0 10px 10px;overflow:hidden;border:1px solid var(--brd)}
+.list-tbl th{background:#F8FAFC;color:var(--sub);padding:10px 14px;font-size:11px;font-weight:600;text-align:right;border-bottom:1px solid var(--brd)}
+.list-tbl td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--brd);vertical-align:middle}
+.list-tbl tr:last-child td{border-bottom:none}
+.list-tbl tr:hover td{background:#FAFBFC}
+
+/* ── Status / platform badges ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+/* statuses */
+.s-writing  {background:#EFF6FF;color:#2563EB}
+.s-design   {background:#F5F3FF;color:#7C3AED}
+.s-video    {background:#FDF4FF;color:#A21CAF}
+.s-review   {background:#FFFBEB;color:#D97706}
+.s-approved {background:#ECFDF5;color:#059669}
+.s-published{background:#F0FDF4;color:#16A34A}
+/* platforms */
+.p-fb  {background:#EFF6FF;color:#1877F2}
+.p-ig  {background:#FDF4FF;color:#E1306C}
+.p-tt  {background:#F0FDF4;color:#010101}
+.p-yt  {background:#FEF2F2;color:#FF0000}
+.p-li  {background:#EFF6FF;color:#0A66C2}
+
+/* ── Actions ── */
+.acts{display:flex;gap:5px}
+.ai{width:28px;height:28px;border:none;border-radius:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.ai-e{background:#EFF6FF;color:var(--blu)}.ai-e:hover{background:var(--blu);color:var(--wht)}
+.ai-d{background:#FEF2F2;color:var(--red)}.ai-d:hover{background:var(--red);color:var(--wht)}
+.ai-pub{background:#ECFDF5;color:var(--grn)}.ai-pub:hover{background:var(--grn);color:var(--wht)}
+.ai-sched{background:#F5F3FF;color:#7C3AED;text-decoration:none}.ai-sched:hover{background:#7C3AED;color:var(--wht)}
+/* scheduled status */
+.s-scheduled{background:#F0FDF4;color:#15803D}
+/* schedule modal platform checks */
+.sched-plt-lbl{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1.5px solid var(--brd);border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;margin:3px;transition:.15s;user-select:none}
+.sched-plt-lbl:hover{border-color:#CBD5E1;background:#F8FAFC}
+.sched-plt-chk{display:none}
+.sched-plt-chk:checked+.sched-plt-lbl{border-color:var(--org);background:#FFF7ED;color:var(--org)}
+
+/* ── Modal ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:16px;width:660px;max-width:95vw;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.mh{background:var(--dark);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0;position:sticky;top:0;z-index:1}
+.mh h2{color:var(--wht);font-size:15px;font-weight:700}
+.mc{width:30px;height:30px;background:rgba(255,255,255,.12);border:none;color:var(--wht);border-radius:7px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
+.mb{padding:22px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg.full{grid-template-columns:1fr}
+.fi{display:flex;flex-direction:column;gap:5px}
+.fi label{font-size:12px;font-weight:700;color:var(--txt)}.fi label span{color:var(--red)}
+.fi input,.fi select,.fi textarea{padding:9px 12px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--txt);background:var(--bg);outline:none;transition:.2s}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-color:var(--org);background:var(--wht);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.fi textarea{resize:vertical;min-height:90px}
+.slbl{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.5px;text-transform:uppercase;padding-top:4px;border-top:1px solid var(--brd)}
+.mf{padding:0 22px 22px;display:flex;justify-content:flex-end;gap:10px}
+.btn-c{background:var(--bg);color:var(--sub);border:1px solid var(--brd);padding:9px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;cursor:pointer;font-weight:600}
+.btn-s{background:var(--org);color:var(--wht);border:none;padding:9px 22px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+.btn-s:hover{background:var(--org2)}
+
+/* alert */
+.alert{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--grn);color:var(--wht);padding:11px 22px;border-radius:10px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.alert.show{opacity:1}.alert.err{background:var(--red)}
+
+/* empty */
+.empty{text-align:center;padding:50px;color:var(--sub)}
+.empty-ic{font-size:44px;margin-bottom:10px}
+.empty h3{font-size:15px;color:var(--txt);margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <a href="index.html" class="logo" style="text-decoration:none">🚀 <span>DEXEF</span> Agency</a>
+  <nav class="nav">
+    <a href="gm-dashboard.html">🏠 الرئيسية</a>
+    <a href="client-database.html">👥 العملاء</a>
+    <a href="content-calendar.html" class="active">📅 المحتوى</a>
+    <a href="task-board.html">✅ المهام</a>
+    <a href="payment-tracker.html">💰 المدفوعات</a>
+    <a href="monthly-report.html">📊 التقارير</a>
+  </nav>
+</div>
+
+<!-- Page header -->
+<div class="ph">
+  <div>
+    <h1>📅 كاليندر المحتوى</h1>
+    <p>خطة البوستات الشهرية لكل العملاء — من الكتابة للنشر</p>
+  </div>
+  <div class="ph-right">
+    <button class="btn-add" onclick="openAdd()">+ إضافة بوست</button>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats" id="stats"></div>
+
+<!-- Controls -->
+<div class="controls">
+  <div class="month-nav">
+    <button onclick="prevMonth()">&#8250;</button>
+    <div class="month-lbl" id="monthLbl"></div>
+    <button onclick="nextMonth()">&#8249;</button>
+  </div>
+  <select class="fsel" id="fClient" onchange="render()"><option value="">كل العملاء</option></select>
+  <select class="fsel" id="fStatus" onchange="render()">
+    <option value="">كل الحالات</option>
+    <option value="writing">قيد الكتابة</option>
+    <option value="design">قيد التصميم</option>
+    <option value="video">قيد الفيديو</option>
+    <option value="review">مراجعة</option>
+    <option value="approved">معتمد</option>
+    <option value="scheduled">مجدول على المنصات</option>
+    <option value="published">منشور</option>
+  </select>
+  <select class="fsel" id="fPlatform" onchange="render()">
+    <option value="">كل المنصات</option>
+    <option value="fb">Facebook</option>
+    <option value="ig">Instagram</option>
+    <option value="tt">TikTok</option>
+    <option value="yt">YouTube</option>
+    <option value="li">LinkedIn</option>
+  </select>
+  <div class="spacer"></div>
+  <div class="view-btns">
+    <button class="vbtn on" id="vCal" onclick="setView('cal')">📅 كاليندر</button>
+    <button class="vbtn" id="vList" onclick="setView('list')">📋 قائمة</button>
+  </div>
+</div>
+
+<!-- Calendar view -->
+<div id="calView" class="cal-wrap">
+  <div class="cal">
+    <div class="cal-head">
+      <div>أحد</div><div>اثنين</div><div>ثلاثاء</div><div>أربعاء</div>
+      <div>خميس</div><div>جمعة</div><div>سبت</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+</div>
+
+<!-- List view -->
+<div id="listView" class="list-wrap" style="display:none"></div>
+
+<!-- Modal -->
+<div class="overlay" id="ov" onclick="closeBg(event)">
+  <div class="modal">
+    <div class="mh">
+      <h2 id="mtitle">إضافة بوست جديد</h2>
+      <button class="mc" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mb">
+      <div class="fg">
+        <span class="slbl">معلومات البوست</span>
+        <div class="fi">
+          <label>العميل <span>*</span></label>
+          <select id="fC"></select>
+        </div>
+        <div class="fi">
+          <label>المنصة <span>*</span></label>
+          <select id="fP">
+            <option value="fb">📘 Facebook</option>
+            <option value="ig">📸 Instagram</option>
+            <option value="tt">🎵 TikTok</option>
+            <option value="yt">▶️ YouTube</option>
+            <option value="li">💼 LinkedIn</option>
+          </select>
+        </div>
+        <div class="fi">
+          <label>نوع المحتوى <span>*</span></label>
+          <select id="fT">
+            <option value="صورة">🖼️ صورة</option>
+            <option value="كاروسيل">🎠 كاروسيل</option>
+            <option value="ريلز">🎬 ريلز / فيديو قصير</option>
+            <option value="فيديو">🎥 فيديو كامل</option>
+            <option value="ستوري">📱 ستوري</option>
+            <option value="إنفوجرافيك">📊 إنفوجرافيك</option>
+          </select>
+        </div>
+        <div class="fi">
+          <label>الحالة <span>*</span></label>
+          <select id="fSt">
+            <option value="writing">✍️ قيد الكتابة</option>
+            <option value="design">🎨 قيد التصميم</option>
+            <option value="video">🎬 قيد الفيديو</option>
+            <option value="review">👀 مراجعة</option>
+            <option value="approved">✅ معتمد</option>
+            <option value="scheduled">📱 مجدول على المنصات</option>
+            <option value="published">🚀 منشور</option>
+          </select>
+        </div>
+        <div class="fi">
+          <label>تاريخ النشر <span>*</span></label>
+          <input type="date" id="fD">
+        </div>
+        <div class="fi">
+          <label>وقت النشر</label>
+          <input type="time" id="fTm">
+        </div>
+        <div class="fi">
+          <label>المسؤول / الأكونت مانجر</label>
+          <input type="text" id="fResp" placeholder="اسم الموظف المسؤول">
+        </div>
+        <div class="fi">
+          <label>الموضوع / عنوان البوست <span>*</span></label>
+          <input type="text" id="fTitle" placeholder="مثال: عرض رمضان — إطلاق منتج جديد">
+        </div>
+        <span class="slbl">المحتوى</span>
+        <div class="fi full">
+          <label>الكوبي (نص البوست)</label>
+          <textarea id="fCopy" placeholder="نص البوست الكامل..."></textarea>
+        </div>
+        <div class="fi full">
+          <label>ملاحظات للتصميم / التنفيذ</label>
+          <textarea id="fNote" placeholder="أي توجيهات للديزاينر أو المصور..." style="min-height:60px"></textarea>
+        </div>
+        <div class="fi">
+          <label>رابط التصميم / الملف</label>
+          <input type="text" id="fLink" placeholder="رابط Canva أو Drive...">
+        </div>
+        <div class="fi">
+          <label>رابط البوست المنشور</label>
+          <input type="text" id="fPostUrl" placeholder="رابط البوست بعد النشر...">
+        </div>
+      </div>
+    </div>
+    <div id="schedFromEditWrap" style="display:none;padding:0 22px 14px">
+      <button onclick="scheduleFromEdit()" style="width:100%;padding:11px;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;border:none;border-radius:9px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s">
+        📱 جدوِل هذا البوست على المنصات
+      </button>
+    </div>
+    <div class="mf">
+      <button class="btn-c" onclick="closeModal()">إلغاء</button>
+      <button class="btn-s" onclick="savePost()">💾 حفظ البوست</button>
+    </div>
+  </div>
+</div>
+
+<!-- Schedule Modal -->
+<div class="overlay" id="schedOv" onclick="if(event.target===this)closeSchedModal()">
+  <div class="modal" style="max-width:500px">
+    <div class="mh">
+      <h2>📱 جدولة على المنصات</h2>
+      <button class="mc" onclick="closeSchedModal()">✕</button>
+    </div>
+    <div class="mb">
+      <div id="schedPreview"></div>
+      <div class="fg">
+        <span class="slbl">المنصات</span>
+        <div class="fi full">
+          <label>اختر المنصات للنشر عليها</label>
+          <div id="schedPltChecks" style="display:flex;flex-wrap:wrap;gap:2px;margin-top:4px"></div>
+        </div>
+        <div class="fi">
+          <label>تاريخ النشر <span>*</span></label>
+          <input type="date" id="schedDate">
+        </div>
+        <div class="fi">
+          <label>وقت النشر <span>*</span></label>
+          <input type="time" id="schedTime">
+        </div>
+        <span class="slbl">المحتوى</span>
+        <div class="fi full">
+          <label>الكابشن</label>
+          <textarea id="schedCaption" style="min-height:80px" placeholder="نص البوست على المنصة..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn-c" onclick="closeSchedModal()">إلغاء</button>
+      <button class="btn-s" style="background:#7C3AED" onclick="confirmSchedule()">📱 جدوِل الآن</button>
+    </div>
+  </div>
+</div>
+
+<div class="alert" id="alert"></div>
+
+<script>
+// ── Data ──────────────────────────────────────
+const KEY = 'sp_posts';
+const CKEY = 'sp_clients';
+let posts = JSON.parse(localStorage.getItem(KEY)||'[]');
+let clients = JSON.parse(localStorage.getItem(CKEY)||'[]');
+let editId = null;
+let selDate = null;
+let curDate = new Date();
+let curView = 'cal';
+
+const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const days   = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+const STAT = {
+  writing:  {lbl:'قيد الكتابة', cls:'s-writing',  icon:'✍️', color:'#2563EB'},
+  design:   {lbl:'قيد التصميم',cls:'s-design',   icon:'🎨', color:'#7C3AED'},
+  video:    {lbl:'قيد الفيديو',cls:'s-video',    icon:'🎬', color:'#A21CAF'},
+  review:   {lbl:'مراجعة',     cls:'s-review',   icon:'👀', color:'#D97706'},
+  approved:  {lbl:'معتمد',              cls:'s-approved',   icon:'✅', color:'#059669'},
+  published: {lbl:'منشور',              cls:'s-published',  icon:'🚀', color:'#16A34A'},
+  scheduled: {lbl:'مجدول على المنصات', cls:'s-scheduled',  icon:'📱', color:'#15803D'},
+};
+const PLAT = {
+  fb:{lbl:'Facebook',cls:'p-fb',icon:'📘'},
+  ig:{lbl:'Instagram',cls:'p-ig',icon:'📸'},
+  tt:{lbl:'TikTok',cls:'p-tt',icon:'🎵'},
+  yt:{lbl:'YouTube',cls:'p-yt',icon:'▶️'},
+  li:{lbl:'LinkedIn',cls:'p-li',icon:'💼'},
+};
+// Chip background colors per status
+const CHIP_CLR = {
+  writing:'#EFF6FF|#2563EB',design:'#F5F3FF|#7C3AED',video:'#FDF4FF|#A21CAF',
+  review:'#FFFBEB|#D97706',approved:'#ECFDF5|#059669',published:'#F0FDF4|#16A34A',
+  scheduled:'#DCFCE7|#15803D'
+};
+const PLT_CAL_MAP = {fb:'facebook',ig:'instagram',tt:'tiktok',yt:'youtube',li:'linkedin'};
+const SCHED_PLATS = [
+  {id:'instagram',name:'Instagram',icon:'📸'},
+  {id:'facebook', name:'Facebook', icon:'📘'},
+  {id:'x',        name:'X/Twitter',icon:'🐦'},
+  {id:'tiktok',   name:'TikTok',   icon:'🎵'},
+  {id:'linkedin', name:'LinkedIn', icon:'💼'},
+  {id:'youtube',  name:'YouTube',  icon:'▶️'},
+];
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).substr(2,5) }
+function save(){ localStorage.setItem(KEY, JSON.stringify(posts)) }
+function saveClients(){ localStorage.setItem(CKEY, JSON.stringify(clients)) }
+
+// ── Seed sample posts ─────────────────────────
+if(!posts.length && clients.length){
+  const c0=clients[0], c1=clients[1]||clients[0], c2=clients[2]||clients[0];
+  const y=curDate.getFullYear(), m=curDate.getMonth()+1;
+  const d=(n)=>`${y}-${String(m).padStart(2,'0')}-${String(n).padStart(2,'0')}`;
+  posts=[
+    {id:uid(),client:c0.name,platform:'ig',type:'ريلز',status:'published',date:d(2),time:'18:00',title:'إطلاق الكوليكشن الجديد',copy:'الجديد وصل ✨\nكوليكشن الصيف جاهز...',note:'',link:'',postUrl:'',resp:c0.am},
+    {id:uid(),client:c0.name,platform:'fb',type:'صورة',status:'approved',date:d(5),time:'12:00',title:'عرض خاص نهاية الأسبوع',copy:'خصم 20% على كل المجموعة',note:'صورة المنتج على خلفية بيضاء',link:'',postUrl:'',resp:c0.am},
+    {id:uid(),client:c1.name,platform:'ig',type:'كاروسيل',status:'design',date:d(7),time:'13:00',title:'قائمة الوجبات الجديدة',copy:'عندنا جديد في المنيو...',note:'8 شرائح — كل وجبة في شريحة',link:'',postUrl:'',resp:c1.am},
+    {id:uid(),client:c1.name,platform:'fb',type:'فيديو',status:'writing',date:d(10),time:'17:00',title:'فيديو تعريفي بالمطعم',copy:'',note:'فيديو 60 ثانية — جولة داخل المطعم',link:'',postUrl:'',resp:c1.am},
+    {id:uid(),client:c0.name,platform:'ig',type:'ستوري',status:'review',date:d(12),time:'20:00',title:'ستوري Poll: أي لون تفضل؟',copy:'',note:'',link:'',postUrl:'',resp:c0.am},
+    {id:uid(),client:c2?c2.name:c0.name,platform:'fb',type:'إنفوجرافيك',status:'writing',date:d(15),time:'10:00',title:'نصائح صحية لهذا الشهر',copy:'',note:'4 نصائح — تصميم أخضر',link:'',postUrl:'',resp:c2?c2.am:c0.am},
+    {id:uid(),client:c0.name,platform:'ig',type:'ريلز',status:'approved',date:d(18),time:'18:00',title:'Behind the Scenes',copy:'كواليس الكوليكشن الجديد...',note:'',link:'',postUrl:'',resp:c0.am},
+    {id:uid(),client:c1.name,platform:'ig',type:'صورة',status:'approved',date:d(22),time:'13:00',title:'Dish of the Week',copy:'طبق الأسبوع...',note:'',link:'',postUrl:'',resp:c1.am},
+  ];
+  save();
+}
+
+// ── Populate selects ──────────────────────────
+function populateClients(){
+  const names = [...new Set(clients.map(c=>c.name))];
+  const f1 = document.getElementById('fClient');
+  const f2 = document.getElementById('fC');
+  const cur1=f1.value;
+  f1.innerHTML='<option value="">كل العملاء</option>'+names.map(n=>`<option value="${n}" ${cur1===n?'selected':''}>${n}</option>`).join('');
+  f2.innerHTML='<option value="">— اختر العميل —</option>'+names.map(n=>`<option value="${n}">${n}</option>`).join('');
+}
+
+// ── Filtered posts ────────────────────────────
+function filtered(){
+  const fc=document.getElementById('fClient').value;
+  const fs=document.getElementById('fStatus').value;
+  const fp=document.getElementById('fPlatform').value;
+  return posts.filter(p=>{
+    if(fc && p.client!==fc) return false;
+    if(fs && p.status!==fs) return false;
+    if(fp && p.platform!==fp) return false;
+    return true;
+  });
+}
+
+function monthPosts(){
+  const y=curDate.getFullYear(), m=curDate.getMonth();
+  return filtered().filter(p=>{ const d=new Date(p.date); return d.getFullYear()===y && d.getMonth()===m });
+}
+
+// ── Stats ─────────────────────────────────────
+function renderStats(){
+  const mp=monthPosts();
+  const total=mp.length;
+  const pub=mp.filter(p=>p.status==='published').length;
+  const appr=mp.filter(p=>p.status==='approved').length;
+  const pend=mp.filter(p=>['writing','design','video'].includes(p.status)).length;
+  const rev=mp.filter(p=>p.status==='review').length;
+  document.getElementById('stats').innerHTML=`
+    <div class="sc"><div class="sc-icon" style="background:#EFF6FF">📋</div><div><div class="sc-num">${total}</div><div class="sc-lbl">إجمالي البوستات</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#F0FDF4">🚀</div><div><div class="sc-num" style="color:#16A34A">${pub}</div><div class="sc-lbl">منشور</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#ECFDF5">✅</div><div><div class="sc-num" style="color:#059669">${appr}</div><div class="sc-lbl">معتمد</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#FFFBEB">👀</div><div><div class="sc-num" style="color:#D97706">${rev}</div><div class="sc-lbl">في المراجعة</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#F5F3FF">⏳</div><div><div class="sc-num" style="color:#7C3AED">${pend}</div><div class="sc-lbl">قيد التنفيذ</div></div></div>
+  `;
+}
+
+// ── Calendar render ───────────────────────────
+function renderCal(){
+  const y=curDate.getFullYear(), m=curDate.getMonth();
+  document.getElementById('monthLbl').textContent=`${months[m]} ${y}`;
+  const first=new Date(y,m,1).getDay();
+  const daysInMonth=new Date(y,m+1,0).getDate();
+  const daysInPrev=new Date(y,m,0).getDate();
+  const today=new Date(); today.setHours(0,0,0,0);
+  const mp=monthPosts();
+  const byDay={};
+  mp.forEach(p=>{ const dd=new Date(p.date).getDate(); if(!byDay[dd])byDay[dd]=[]; byDay[dd].push(p) });
+
+  let html='';
+  // prev month days
+  for(let i=first-1;i>=0;i--){
+    html+=`<div class="cal-day other"><div class="day-num">${daysInPrev-i}</div></div>`;
+  }
+  // current month
+  for(let d=1;d<=daysInMonth;d++){
+    const dt=new Date(y,m,d); dt.setHours(0,0,0,0);
+    const isToday=dt.getTime()===today.getTime();
+    const dps=byDay[d]||[];
+    const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const chips=dps.slice(0,3).map(p=>{
+      const [bg,fg]=CHIP_CLR[p.status].split('|');
+      const pl=PLAT[p.platform]?.icon||'';
+      const si=p.status==='approved'?' 📱':'';
+      return `<div class="post-chip" style="background:${bg};color:${fg}" onclick="openEdit('${p.id}',event)" title="${p.status==='approved'?'معتمد — اضغط للجدولة':''}">${pl} ${p.title||p.client}${si}</div>`;
+    }).join('');
+    const more=dps.length>3?`<div class="more-chip">+${dps.length-3} أكثر</div>`:'';
+    html+=`<div class="cal-day${isToday?' today':''}">
+      <div class="day-num">${d}</div>
+      <div class="day-posts">${chips}${more}</div>
+      <div class="add-day" onclick="openAdd('${dateStr}',event)">+</div>
+    </div>`;
+  }
+  // next month filler
+  const total=first+daysInMonth;
+  const rem=(7-total%7)%7;
+  for(let i=1;i<=rem;i++){
+    html+=`<div class="cal-day other"><div class="day-num">${i}</div></div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+}
+
+// ── List render ───────────────────────────────
+function renderList(){
+  const y=curDate.getFullYear(), m=curDate.getMonth();
+  document.getElementById('monthLbl').textContent=`${months[m]} ${y}`;
+  const fp=filtered().filter(p=>{ const d=new Date(p.date); return d.getFullYear()===y && d.getMonth()===m });
+  fp.sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+  // group by week
+  const weeks={};
+  fp.forEach(p=>{
+    const d=new Date(p.date);
+    const w=Math.ceil(d.getDate()/7);
+    if(!weeks[w]) weeks[w]=[];
+    weeks[w].push(p);
+  });
+
+  const lv=document.getElementById('listView');
+  if(!fp.length){ lv.innerHTML=`<div class="empty"><div class="empty-ic">📭</div><h3>لا توجد بوستات هذا الشهر</h3><p>اضغط "+ إضافة بوست" لإضافة أول بوست</p></div>`; return; }
+
+  lv.innerHTML=Object.keys(weeks).sort((a,b)=>a-b).map(w=>`
+    <div class="list-group">
+      <div class="list-group-head"><span>الأسبوع ${w}</span><span>${weeks[w].length} بوست</span></div>
+      <table class="list-tbl">
+        <thead><tr>
+          <th>التاريخ والوقت</th><th>العميل</th><th>المنصة</th><th>النوع</th>
+          <th>الموضوع</th><th>المسؤول</th><th>الحالة</th><th>إجراءات</th>
+        </tr></thead>
+        <tbody>
+        ${weeks[w].map(p=>{
+          const dt=new Date(p.date);
+          const st=STAT[p.status]||{lbl:p.status,cls:'',icon:''};
+          const pl=PLAT[p.platform]||{lbl:p.platform,cls:'',icon:''};
+          return `<tr>
+            <td style="font-size:12px;color:var(--sub)">${dt.toLocaleDateString('ar-EG',{weekday:'short',month:'short',day:'numeric'})}${p.time?'<br>'+p.time:''}</td>
+            <td style="font-weight:700">${p.client||'—'}</td>
+            <td><span class="badge ${pl.cls}">${pl.icon} ${pl.lbl}</span></td>
+            <td style="font-size:12px">${p.type||'—'}</td>
+            <td style="font-weight:600">${p.title||'—'}</td>
+            <td style="font-size:12px;color:var(--sub)">${p.resp||'—'}</td>
+            <td><span class="badge ${st.cls}">${st.icon} ${st.lbl}</span></td>
+            <td><div class="acts">
+              ${p.status==='approved'?`<button class="ai ai-sched" title="جدولة على المنصات" onclick="openSchedule('${p.id}')">📱</button>`:''}
+              ${p.status==='scheduled'?`<a href="social-scheduler.html" class="ai ai-sched" title="عرض في الجدولة" style="display:flex;align-items:center;justify-content:center">🔗</a>`:''}
+              ${p.status!=='published'&&p.status!=='scheduled'?`<button class="ai ai-pub" title="تأشير كمنشور" onclick="quickPublish('${p.id}')">🚀</button>`:''}
+              ${(window.SP_CAN&&window.SP_CAN('edit'))?`<button class="ai ai-e" title="تعديل" onclick="openEdit('${p.id}',null)">✏️</button>`:''}
+              ${(window.SP_CAN&&window.SP_CAN('delete'))?`<button class="ai ai-d" title="حذف" onclick="delPost('${p.id}','${(p.title||'').replace(/'/g,'')}')">🗑</button>`:''}
+            </div></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `).join('');
+}
+
+function render(){
+  renderStats();
+  populateClients();
+  if(curView==='cal') renderCal(); else renderList();
+}
+
+// ── View toggle ───────────────────────────────
+function setView(v){
+  curView=v;
+  document.getElementById('calView').style.display=v==='cal'?'block':'none';
+  document.getElementById('listView').style.display=v==='list'?'block':'none';
+  document.getElementById('vCal').classList.toggle('on',v==='cal');
+  document.getElementById('vList').classList.toggle('on',v==='list');
+  render();
+}
+
+// ── Month nav ─────────────────────────────────
+function prevMonth(){ curDate.setMonth(curDate.getMonth()-1); render() }
+function nextMonth(){ curDate.setMonth(curDate.getMonth()+1); render() }
+
+// ── Modal ─────────────────────────────────────
+function resetForm(){
+  ['fC','fP','fT','fSt','fD','fTm','fResp','fTitle','fCopy','fNote','fLink','fPostUrl'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value='';
+  });
+  document.getElementById('fP').value='ig';
+  document.getElementById('fT').value='صورة';
+  document.getElementById('fSt').value='writing';
+  document.getElementById('fTm').value='18:00';
+}
+
+function openAdd(date,evt){
+  if(evt) evt.stopPropagation();
+  editId=null;
+  document.getElementById('mtitle').textContent='إضافة بوست جديد';
+  resetForm();
+  if(date) document.getElementById('fD').value=date;
+  else{
+    const y=curDate.getFullYear(),m=curDate.getMonth()+1;
+    document.getElementById('fD').value=`${y}-${String(m).padStart(2,'0')}-01`;
+  }
+  document.getElementById('ov').classList.add('open');
+}
+
+function openEdit(id,evt){
+  if(evt) evt.stopPropagation();
+  const p=posts.find(x=>x.id===id); if(!p) return;
+  editId=id;
+  document.getElementById('mtitle').textContent='تعديل البوست';
+  document.getElementById('fC').value=p.client||'';
+  document.getElementById('fP').value=p.platform||'ig';
+  document.getElementById('fT').value=p.type||'صورة';
+  document.getElementById('fSt').value=p.status||'writing';
+  document.getElementById('fD').value=p.date||'';
+  document.getElementById('fTm').value=p.time||'';
+  document.getElementById('fResp').value=p.resp||'';
+  document.getElementById('fTitle').value=p.title||'';
+  document.getElementById('fCopy').value=p.copy||'';
+  document.getElementById('fNote').value=p.note||'';
+  document.getElementById('fLink').value=p.link||'';
+  document.getElementById('fPostUrl').value=p.postUrl||'';
+  toggleSchedBtn(p.status);
+  document.getElementById('ov').classList.add('open');
+}
+
+function toggleSchedBtn(status){
+  const wrap=document.getElementById('schedFromEditWrap');
+  if(wrap) wrap.style.display=(status==='approved')?'block':'none';
+}
+
+function scheduleFromEdit(){
+  if(!editId) return;
+  closeModal();
+  openSchedule(editId);
+}
+
+document.getElementById('fSt').addEventListener('change',function(){ toggleSchedBtn(this.value); });
+
+function savePost(){
+  const client=document.getElementById('fC').value;
+  const date=document.getElementById('fD').value;
+  const title=document.getElementById('fTitle').value.trim();
+  if(!client||!date||!title){ showAlert('يرجى ملء الحقول المطلوبة *','err'); return; }
+  const obj={
+    id:editId||uid(),
+    client, platform:document.getElementById('fP').value,
+    type:document.getElementById('fT').value,
+    status:document.getElementById('fSt').value,
+    date, time:document.getElementById('fTm').value,
+    resp:document.getElementById('fResp').value.trim(),
+    title, copy:document.getElementById('fCopy').value.trim(),
+    note:document.getElementById('fNote').value.trim(),
+    link:document.getElementById('fLink').value.trim(),
+    postUrl:document.getElementById('fPostUrl').value.trim()
+  };
+  if(editId){ const i=posts.findIndex(x=>x.id===editId); if(i>-1) posts[i]=obj; }
+  else posts.unshift(obj);
+  save(); closeModal(); render();
+  showAlert(editId?'✅ تم تحديث البوست':'✅ تم إضافة البوست بنجاح');
+}
+
+function delPost(id,title){
+  if(!confirm(`حذف البوست "${title}"؟`)) return;
+  posts=posts.filter(p=>p.id!==id);
+  save(); render(); showAlert('🗑 تم حذف البوست');
+}
+
+function quickPublish(id){
+  const p=posts.find(x=>x.id===id); if(!p) return;
+  p.status='published'; save(); render();
+  showAlert('🚀 تم تأشيره كمنشور');
+}
+
+function closeModal(){ document.getElementById('ov').classList.remove('open') }
+function closeBg(e){ if(e.target===document.getElementById('ov')) closeModal() }
+
+// ── Schedule to platforms ─────────────────────
+let schedPostId = null;
+function openSchedule(id){
+  const p=posts.find(x=>x.id===id); if(!p) return;
+  schedPostId=id;
+  const calPlt=PLT_CAL_MAP[p.platform]||'';
+  // platform checkboxes
+  document.getElementById('schedPltChecks').innerHTML=SCHED_PLATS.map(plt=>
+    `<input type="checkbox" class="sched-plt-chk" id="spc_${plt.id}" value="${plt.id}" ${calPlt===plt.id?'checked':''}>`+
+    `<label class="sched-plt-lbl" for="spc_${plt.id}">${plt.icon} ${plt.name}</label>`
+  ).join('');
+  document.getElementById('schedDate').value=p.date||'';
+  document.getElementById('schedTime').value=p.time||'10:00';
+  document.getElementById('schedCaption').value=p.copy||'';
+  const pl=PLAT[p.platform]||{icon:'',lbl:p.platform};
+  document.getElementById('schedPreview').innerHTML=
+    `<div style="background:#F8FAFC;border:1px solid var(--brd);border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center">`+
+      `<div style="width:40px;height:40px;border-radius:10px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${pl.icon}</div>`+
+      `<div><div style="font-size:13px;font-weight:700">${p.title||'بدون عنوان'}</div>`+
+      `<div style="font-size:11px;color:var(--sub);margin-top:2px">${p.client} • ${pl.lbl} • ${p.type||''}</div></div>`+
+    `</div>`;
+  document.getElementById('schedOv').classList.add('open');
+}
+function closeSchedModal(){
+  document.getElementById('schedOv').classList.remove('open');
+  schedPostId=null;
+}
+function confirmSchedule(){
+  const platforms=Array.from(document.querySelectorAll('#schedPltChecks .sched-plt-chk:checked')).map(c=>c.value);
+  if(!platforms.length){ showAlert('اختر منصة واحدة على الأقل','err'); return; }
+  const date=document.getElementById('schedDate').value;
+  const time=document.getElementById('schedTime').value;
+  if(!date||!time){ showAlert('حدد تاريخ ووقت النشر','err'); return; }
+  const p=posts.find(x=>x.id===schedPostId); if(!p) return;
+  // Resolve actual client ID from sp_clients
+  let allCl=[]; try{allCl=JSON.parse(localStorage.getItem('sp_clients')||'[]');}catch(e){}
+  const clRec=allCl.find(c=>c.name===p.client);
+  const cId=clRec?clRec.id:p.client;
+  // Save to sp_sched_posts
+  let sp=[];
+  try{ sp=JSON.parse(localStorage.getItem('sp_sched_posts')||'[]'); }catch(e){}
+  sp.push({
+    id:'sc_'+Date.now(), clientId:cId, clientName:p.client, calendarId:schedPostId,
+    calendarTitle:p.title, platforms:platforms, type:p.type||'بوست',
+    caption:document.getElementById('schedCaption').value.trim(),
+    hashtags:'', notes:'من كاليندر المحتوى', mediaName:'',
+    scheduledAt:date+'T'+time, status:'scheduled', createdAt:new Date().toISOString()
+  });
+  localStorage.setItem('sp_sched_posts',JSON.stringify(sp));
+  // Update calendar post status
+  p.status='scheduled'; save();
+  closeSchedModal(); render();
+  showAlert('✅ تم الجدولة على المنصات بنجاح!');
+}
+function showAlert(msg,type=''){
+  const el=document.getElementById('alert');
+  el.textContent=msg; el.className='alert show '+(type==='err'?'err':'');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── Init ──────────────────────────────────────
+populateClients();
+render();
+</script>
+<script src="sp-nav.js"></script>
+<script>
+window.SP_READY = function(sess) {
+  var canAdd = window.SP_CAN && window.SP_CAN('add');
+  if (!canAdd) { var b=document.querySelector('.btn-add'); if(b) b.style.display='none'; }
+  render();
+};
+</script></body>
+</html>
+

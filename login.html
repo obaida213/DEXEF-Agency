@@ -1,0 +1,144 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول — DEXEF</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:#0F172A;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+
+.logo{font-size:24px;font-weight:900;color:#fff;margin-bottom:4px;text-align:center}
+.logo span{color:#F97316}
+.sub{color:#475569;font-size:12px;margin-bottom:28px;text-align:center}
+
+.wrap{background:#1E293B;border:1px solid rgba(255,255,255,.07);border-radius:16px;width:100%;max-width:480px;overflow:hidden}
+
+.wrap-head{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between}
+.wrap-head-title{color:#fff;font-size:14px;font-weight:700}
+.wrap-head-count{color:#475569;font-size:12px}
+
+.search-row{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.search-row input{width:100%;background:#0F172A;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px 12px;font-family:'Cairo',sans-serif;font-size:13px;color:#E2E8F0;outline:none;transition:.2s}
+.search-row input:focus{border-color:#F97316}
+.search-row input::placeholder{color:#334155}
+
+.user-list{max-height:420px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#1E293B #0F172A}
+
+.user-item{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:.15s;border-bottom:1px solid rgba(255,255,255,.04);text-decoration:none}
+.user-item:last-child{border-bottom:none}
+.user-item:hover{background:rgba(255,255,255,.04)}
+.user-item:hover .u-arrow{opacity:1}
+
+.u-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.u-name{font-size:13px;font-weight:700;color:#E2E8F0;margin-bottom:2px}
+.u-role{font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;display:inline-block}
+.u-arrow{color:#334155;margin-right:auto;font-size:14px;opacity:0;transition:.15s;flex-shrink:0}
+
+.no-result{padding:32px;text-align:center;color:#334155;font-size:13px}
+.foot{margin-top:16px;color:#1E293B;font-size:11px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="logo">🚀 <span>DEXEF</span> Agency</div>
+<p class="sub">اضغط على اسمك للدخول مباشرة</p>
+
+<div class="wrap">
+  <div class="wrap-head">
+    <div class="wrap-head-title">أعضاء الفريق</div>
+    <div class="wrap-head-count" id="countLbl"></div>
+  </div>
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الدور..." oninput="renderList()">
+  </div>
+  <div class="user-list" id="userList"></div>
+</div>
+
+<p class="foot">البيانات محفوظة محلياً · لا يوجد إنترنت مطلوب</p>
+
+<script>
+var ROLES = {
+  gm:          {label:'مدير عام',         icon:'👑', color:'#F97316'},
+  sales_mgr:   {label:'مدير مبيعات',     icon:'🤝', color:'#EF4444'},
+  sales:       {label:'مندوب مبيعات',    icon:'🤝', color:'#F97316'},
+  account_dir: {label:'مدير أكونت',      icon:'👤', color:'#6366F1'},
+  account:     {label:'أكونت مانجر',     icon:'👤', color:'#3B82F6'},
+  content_mgr: {label:'مدير محتوى',      icon:'✍️', color:'#059669'},
+  copy:        {label:'كوبي رايتر',      icon:'✍️', color:'#10B981'},
+  design:      {label:'مصمم جرافيك',     icon:'🎨', color:'#8B5CF6'},
+  video:       {label:'مونتير',          icon:'🎬', color:'#EC4899'},
+  publish:     {label:'ناشر',            icon:'📤', color:'#06B6D4'},
+  ads_mgr:     {label:'مدير إعلانات',    icon:'📣', color:'#DC2626'},
+  paidads:     {label:'متخصص إعلانات',  icon:'📣', color:'#F59E0B'},
+  finance:     {label:'محاسب',           icon:'💼', color:'#0EA5E9'},
+};
+
+var DEFAULT_USERS = [
+  {id:'u01', name:'المدير العام',           role:'gm',          active:true},
+  {id:'u02', name:'مدير مبيعات',            role:'sales_mgr',   active:true},
+  {id:'u03', name:'مندوب مبيعات',           role:'sales',       active:true},
+  {id:'u04', name:'مدير أكونت',             role:'account_dir', active:true},
+  {id:'u05', name:'أكونت مانجر',            role:'account',     active:true},
+  {id:'u06', name:'مدير محتوى',             role:'content_mgr', active:true},
+  {id:'u07', name:'كوبي رايتر',             role:'copy',        active:true},
+  {id:'u08', name:'مصمم جرافيك',            role:'design',      active:true},
+  {id:'u09', name:'مونتير',                 role:'video',       active:true},
+  {id:'u10', name:'ناشر',                   role:'publish',     active:true},
+  {id:'u11', name:'مدير إعلانات',           role:'ads_mgr',     active:true},
+  {id:'u12', name:'متخصص إعلانات مدفوعة',  role:'paidads',     active:true},
+  {id:'u13', name:'محاسب',                  role:'finance',     active:true},
+];
+
+var VER = 'v3';
+if (!localStorage.getItem('sp_users') || localStorage.getItem('sp_users_v') !== VER) {
+  localStorage.setItem('sp_users', JSON.stringify(DEFAULT_USERS));
+  localStorage.setItem('sp_users_v', VER);
+  localStorage.removeItem('sp_session');
+}
+
+var existing = localStorage.getItem('sp_session');
+if (existing) { location.href = 'index.html'; }
+
+var allUsers = JSON.parse(localStorage.getItem('sp_users') || '[]').filter(function(u){return u.active;});
+
+document.getElementById('countLbl').textContent = allUsers.length + ' موظف';
+
+function saveSession(id) {
+  var u = allUsers.find(function(x){ return x.id===id; });
+  if (!u) return;
+  localStorage.setItem('sp_session', JSON.stringify({id:u.id, name:u.name, role:u.role, loginAt:new Date().toISOString()}));
+}
+
+function renderList() {
+  var q = document.getElementById('searchInput').value.toLowerCase().trim();
+  var list = allUsers.filter(function(u){
+    if (!q) return true;
+    var r = ROLES[u.role] || {};
+    return u.name.toLowerCase().indexOf(q) !== -1 || (r.label||'').toLowerCase().indexOf(q) !== -1;
+  });
+
+  if (!list.length) {
+    document.getElementById('userList').innerHTML = '<div class="no-result">لا يوجد نتائج</div>';
+    return;
+  }
+
+  document.getElementById('userList').innerHTML = list.map(function(u){
+    var role = ROLES[u.role] || {label:u.role, icon:'👤', color:'#64748B'};
+    return '<a class="user-item" href="index.html?uid='+u.id+'" onclick="saveSession(\''+u.id+'\')">' +
+      '<div class="u-avatar" style="background:'+role.color+'20;color:'+role.color+'">'+role.icon+'</div>' +
+      '<div>' +
+        '<div class="u-name">'+u.name+'</div>' +
+        '<span class="u-role" style="background:'+role.color+'18;color:'+role.color+'">'+role.label+'</span>' +
+      '</div>' +
+      '<span class="u-arrow">←</span>' +
+    '</a>';
+  }).join('');
+}
+
+renderList();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,279 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>البيانات التجريبية — DEXEF</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:#0F172A;color:#E2E8F0;min-height:100vh;padding:32px 24px}
+.wrap{max-width:860px;margin:0 auto}
+.logo{font-size:22px;font-weight:900;color:#fff;margin-bottom:4px}.logo span{color:#F97316}
+.sub{color:#475569;font-size:13px;margin-bottom:32px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.card{background:#1E293B;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px}
+.card-icon{font-size:28px;margin-bottom:8px}
+.card-num{font-size:32px;font-weight:900;color:#F97316;line-height:1}
+.card-lbl{font-size:12px;color:#64748B;margin-top:4px}
+.card-items{margin-top:12px;border-top:1px solid rgba(255,255,255,.05);padding-top:12px;display:flex;flex-direction:column;gap:5px}
+.ci{font-size:12px;color:#94A3B8;display:flex;align-items:center;gap:7px}
+.ci::before{content:'•';color:#F97316;font-size:16px}
+.warning{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#FCA5A5;display:flex;align-items:center;gap:10px}
+.btn-row{display:flex;gap:10px;margin-bottom:32px}
+.btn{padding:13px 28px;border-radius:10px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:800;cursor:pointer;border:none;transition:.2s}
+.btn-main{background:#F97316;color:#fff;flex:1;font-size:16px}
+.btn-main:hover{background:#EA6C0A;transform:translateY(-1px)}
+.btn-reset{background:rgba(239,68,68,.1);color:#FCA5A5;border:1px solid rgba(239,68,68,.2)}
+.btn-reset:hover{background:rgba(239,68,68,.2)}
+.btn-view{background:rgba(255,255,255,.06);color:#94A3B8;border:1px solid rgba(255,255,255,.1);text-decoration:none;display:flex;align-items:center;justify-content:center}
+.btn-view:hover{background:rgba(255,255,255,.1);color:#fff}
+.done-msg{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:12px;padding:16px 20px;font-size:14px;font-weight:700;color:#34D399;display:none;align-items:center;gap:10px;margin-bottom:16px}
+.done-msg.show{display:flex}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="logo">🚀 <span>DEXEF</span> Agency</div>
+<p class="sub">صفحة تحميل البيانات التجريبية — للعرض والاختبار</p>
+
+<div class="warning">⚠️ هذا الإجراء سيستبدل كل البيانات الحالية في النظام بالبيانات التجريبية</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="card-icon">👥</div>
+    <div class="card-num">7</div>
+    <div class="card-lbl">عملاء</div>
+    <div class="card-items">
+      <div class="ci">مطعم الريف المصري</div>
+      <div class="ci">شركة النيل للعقارات</div>
+      <div class="ci">برند كوزين للملابس</div>
+      <div class="ci">مركز أوزون للبشرة</div>
+      <div class="ci">كافيه سيلا</div>
+      <div class="ci">مكتبة الفكر</div>
+      <div class="ci">شركة تك مصر (موقوف)</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-icon">✅</div>
+    <div class="card-num">18</div>
+    <div class="card-lbl">مهمة — 5 متأخرة</div>
+    <div class="card-items">
+      <div class="ci">كتابة + تصميم + فيديو</div>
+      <div class="ci">قيد التنفيذ ومراجعة</div>
+      <div class="ci">مهام متأخرة للتنبيهات</div>
+      <div class="ci">موزعة على كل الأقسام</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-icon">💰</div>
+    <div class="card-num">14</div>
+    <div class="card-lbl">فاتورة — 3 متأخرة</div>
+    <div class="card-items">
+      <div class="ci">5 فواتير مسددة</div>
+      <div class="ci">4 فواتير معلقة</div>
+      <div class="ci">3 فواتير متأخرة</div>
+      <div class="ci">يونيو + يوليو 2026</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-icon">📅</div>
+    <div class="card-num">22</div>
+    <div class="card-lbl">بوست محتوى</div>
+    <div class="card-items">
+      <div class="ci">كتابة + تصميم + مراجعة</div>
+      <div class="ci">3 بوستات معتمدة للنشر</div>
+      <div class="ci">يوليو وأغسطس 2026</div>
+      <div class="ci">جميع العملاء</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-icon">📱</div>
+    <div class="card-num">4</div>
+    <div class="card-lbl">بوست مجدول</div>
+    <div class="card-items">
+      <div class="ci">إنستاجرام + فيسبوك</div>
+      <div class="ci">تيك توك + لينكدإن</div>
+      <div class="ci">مربوطة بالكاليندر</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-icon">👤</div>
+    <div class="card-num">14</div>
+    <div class="card-lbl">مستخدم (موظف)</div>
+    <div class="card-items">
+      <div class="ci">كل الأدوار الوظيفية</div>
+      <div class="ci">مدير عام → HR</div>
+      <div class="ci">بياناتهم محفوظة</div>
+    </div>
+  </div>
+</div>
+
+<div class="done-msg" id="doneMsg">✅ تم تحميل البيانات التجريبية بنجاح! يمكنك الآن الدخول للنظام.</div>
+
+<div class="btn-row">
+  <button class="btn btn-main" onclick="seedAll()">⚡ تفعيل البيانات التجريبية</button>
+  <button class="btn btn-reset" onclick="resetAll()">🗑 مسح كل البيانات</button>
+  <a href="login.html" class="btn btn-view">← الدخول للنظام</a>
+</div>
+
+</div>
+<script>
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).substr(2,6); }
+
+// ── Clients ──────────────────────────────────────────
+var CLIENTS = [
+  {id:'c01', name:'مطعم الريف المصري',    industry:'مطاعم وكافيهات', status:'active',   package:'باقة برونز',  value:3500, am:'أكونت مانجر',  renewal:'2026-09-01', phone:'01012345678', ig:'@elrif_restaurant', fb:'elrif.restaurant',  note:'عميل قديم — يفضل محتوى الأكل والترحيب'},
+  {id:'c02', name:'شركة النيل للعقارات', industry:'عقارات',           status:'active',   package:'باقة ذهبية', value:8000, am:'أكونت مانجر',  renewal:'2026-08-15', phone:'01023456789', ig:'@nile_realestate',  fb:'nile.realestate',   note:'يحتاج محتوى مشاريع جديدة + فيديو'},
+  {id:'c03', name:'برند كوزين للملابس',  industry:'أزياء وملابس',    status:'active',   package:'باقة فضية',  value:5500, am:'أكونت مانجر',  renewal:'2026-07-30', phone:'01034567890', ig:'@cousin_brand',     fb:'cousin.brand',      note:'تجديد الشهر ده — خد الموافقة على الباقة الجديدة'},
+  {id:'c04', name:'مركز أوزون للبشرة',  industry:'تجميل وعناية',    status:'active',   package:'باقة برونز',  value:4000, am:'مدير أكونت',   renewal:'2026-10-01', phone:'01045678901', ig:'@ozone_skin',       fb:'ozone.skin',        note:'بيعمل أوفر على إنستاجرام بشكل كبير'},
+  {id:'c05', name:'كافيه سيلا',         industry:'مطاعم وكافيهات', status:'active',   package:'باقة فضية',  value:5000, am:'مدير أكونت',   renewal:'2026-08-01', phone:'01056789012', ig:'@sila_cafe',        fb:'sila.cafe',         note:'محتاج فيديو reels أسبوعياً'},
+  {id:'c06', name:'مكتبة الفكر',        industry:'تعليم وكتب',       status:'active',   package:'باقة برونز',  value:3000, am:'أكونت مانجر',  renewal:'2026-09-15', phone:'01067890123', ig:'@elfekr_books',     fb:'elfekr.books',      note:'تركيز على محتوى التعليمي والملهم'},
+  {id:'c07', name:'شركة تك مصر',        industry:'تكنولوجيا',        status:'inactive', package:'باقة فضية',  value:6000, am:'أكونت مانجر',  renewal:'2026-06-01', phone:'01078901234', ig:'@techmsr',          fb:'tech.msr',          note:'عقد منتهي — في انتظار التجديد'},
+];
+
+// ── Tasks ─────────────────────────────────────────────
+var today = new Date().toISOString().split('T')[0]; // 2026-07-05
+var TASKS = [
+  // متأخرة (due قبل اليوم)
+  {id:'t01', title:'كتابة كابشن أسبوع الكافيه سيلا',           client:'كافيه سيلا',          dept:'copy',       assign:'كوبي رايتر',           status:'wip',    priority:'high', due:'2026-06-28', createdAt:'2026-06-20T08:00:00'},
+  {id:'t02', title:'تصميم 4 بوستات للنيل للعقارات — يونيو',   client:'شركة النيل للعقارات', dept:'design',     assign:'مصمم جرافيك',           status:'new',    priority:'high', due:'2026-06-30', createdAt:'2026-06-22T09:00:00'},
+  {id:'t03', title:'رد على كومنتات مطعم الريف — أسبوعي',       client:'مطعم الريف المصري',   dept:'account',    assign:'أكونت مانجر',           status:'wip',    priority:'med',  due:'2026-07-01', createdAt:'2026-06-25T10:00:00'},
+  {id:'t04', title:'تقرير إعلانات مدفوعة — كوزين يونيو',       client:'برند كوزين للملابس',  dept:'paidads',    assign:'متخصص إعلانات مدفوعة', status:'new',    priority:'high', due:'2026-07-02', createdAt:'2026-06-28T11:00:00'},
+  {id:'t05', title:'فيديو ريل للريف المصري — وصفة جديدة',      client:'مطعم الريف المصري',   dept:'video',      assign:'مونتير',                status:'review', priority:'high', due:'2026-07-03', createdAt:'2026-06-29T12:00:00'},
+  // في التنفيذ الآن
+  {id:'t06', title:'كتابة بوستات أوزون — يوليو الأولى',        client:'مركز أوزون للبشرة',   dept:'copy',       assign:'كوبي رايتر',           status:'wip',    priority:'med',  due:'2026-07-08', createdAt:'2026-07-01T08:00:00'},
+  {id:'t07', title:'تصميم بوستات كافيه سيلا — يوليو',         client:'كافيه سيلا',          dept:'design',     assign:'مصمم جرافيك',           status:'wip',    priority:'med',  due:'2026-07-10', createdAt:'2026-07-01T09:00:00'},
+  {id:'t08', title:'ريل ترويجي لمكتبة الفكر — موسم الأطفال',   client:'مكتبة الفكر',         dept:'video',      assign:'مونتير',                status:'new',    priority:'med',  due:'2026-07-12', createdAt:'2026-07-02T10:00:00'},
+  {id:'t09', title:'متابعة بريف محتوى النيل — يوليو',          client:'شركة النيل للعقارات', dept:'account',    assign:'مدير أكونت',            status:'wip',    priority:'high', due:'2026-07-07', createdAt:'2026-07-02T11:00:00'},
+  {id:'t10', title:'إعداد تقرير أداء كوزين — يوليو',           client:'برند كوزين للملابس',  dept:'account',    assign:'أكونت مانجر',           status:'new',    priority:'low',  due:'2026-07-31', createdAt:'2026-07-03T09:00:00'},
+  // في المراجعة
+  {id:'t11', title:'مراجعة بوستات الريف — أسبوع 2',            client:'مطعم الريف المصري',   dept:'account',    assign:'مدير محتوى',            status:'review', priority:'med',  due:'2026-07-06', createdAt:'2026-07-04T08:00:00'},
+  {id:'t12', title:'مراجعة ريل أوزون — منتج جديد',             client:'مركز أوزون للبشرة',   dept:'account',    assign:'مدير أكونت',            status:'review', priority:'high', due:'2026-07-06', createdAt:'2026-07-04T09:00:00'},
+  // منجزة
+  {id:'t13', title:'كتابة كابشن النيل — مشروع التجمع',         client:'شركة النيل للعقارات', dept:'copy',       assign:'كوبي رايتر',           status:'done',   priority:'med',  due:'2026-07-04', createdAt:'2026-06-30T08:00:00'},
+  {id:'t14', title:'تصميم لوجو مؤقت للريف للرمضان',            client:'مطعم الريف المصري',   dept:'design',     assign:'مصمم جرافيك',           status:'done',   priority:'low',  due:'2026-07-03', createdAt:'2026-07-01T10:00:00'},
+  {id:'t15', title:'تحديث بيانات عملاء الشهر في CRM',          client:'',                    dept:'account',    assign:'مدير أكونت',            status:'done',   priority:'low',  due:'2026-07-05', createdAt:'2026-07-03T11:00:00'},
+  {id:'t16', title:'إعداد كاليندر كوزين — أغسطس',              client:'برند كوزين للملابس',  dept:'account',    assign:'مدير محتوى',            status:'new',    priority:'med',  due:'2026-07-15', createdAt:'2026-07-05T08:00:00'},
+  {id:'t17', title:'فيديو ترويجي كافيه سيلا — صيف',            client:'كافيه سيلا',          dept:'video',      assign:'مونتير',                status:'new',    priority:'med',  due:'2026-07-18', createdAt:'2026-07-05T09:00:00'},
+  {id:'t18', title:'تحليل حملة إعلانية — أوزون يونيو',         client:'مركز أوزون للبشرة',   dept:'paidads',    assign:'مدير إعلانات',          status:'done',   priority:'med',  due:'2026-07-04', createdAt:'2026-07-01T12:00:00'},
+];
+
+// ── Invoices ──────────────────────────────────────────
+var INVOICES = [
+  // يونيو - مسدد
+  {id:'i01', client:'مطعم الريف المصري',    mon:'2026-06', amount:3500,  paid:3500,  status:'paid',    method:'transfer',  due:'2026-06-10', paidAt:'2026-06-09'},
+  {id:'i02', client:'شركة النيل للعقارات',  mon:'2026-06', amount:8000,  paid:8000,  status:'paid',    method:'check',     due:'2026-06-10', paidAt:'2026-06-12'},
+  {id:'i03', client:'برند كوزين للملابس',   mon:'2026-06', amount:5500,  paid:5500,  status:'paid',    method:'instapay',  due:'2026-06-10', paidAt:'2026-06-10'},
+  {id:'i04', client:'مركز أوزون للبشرة',   mon:'2026-06', amount:4000,  paid:4000,  status:'paid',    method:'vodafone',  due:'2026-06-10', paidAt:'2026-06-08'},
+  {id:'i05', client:'كافيه سيلا',          mon:'2026-06', amount:5000,  paid:5000,  status:'paid',    method:'transfer',  due:'2026-06-10', paidAt:'2026-06-11'},
+  // يونيو - متأخرة
+  {id:'i06', client:'مكتبة الفكر',         mon:'2026-06', amount:3000,  paid:0,     status:'overdue', method:'',          due:'2026-06-10', paidAt:''},
+  {id:'i07', client:'شركة تك مصر',         mon:'2026-06', amount:6000,  paid:0,     status:'overdue', method:'',          due:'2026-06-10', paidAt:''},
+  // يوليو - معلقة
+  {id:'i08', client:'مطعم الريف المصري',   mon:'2026-07', amount:3500,  paid:0,     status:'pending', method:'',          due:'2026-07-10', paidAt:''},
+  {id:'i09', client:'شركة النيل للعقارات', mon:'2026-07', amount:8000,  paid:0,     status:'pending', method:'',          due:'2026-07-10', paidAt:''},
+  {id:'i10', client:'برند كوزين للملابس',  mon:'2026-07', amount:5500,  paid:0,     status:'pending', method:'',          due:'2026-07-10', paidAt:''},
+  {id:'i11', client:'مركز أوزون للبشرة',  mon:'2026-07', amount:4000,  paid:0,     status:'pending', method:'',          due:'2026-07-10', paidAt:''},
+  {id:'i12', client:'كافيه سيلا',         mon:'2026-07', amount:5000,  paid:0,     status:'pending', method:'',          due:'2026-07-10', paidAt:''},
+  {id:'i13', client:'مكتبة الفكر',        mon:'2026-07', amount:3000,  paid:0,     status:'overdue', method:'',          due:'2026-07-01', paidAt:''},
+  {id:'i14', client:'مكتبة الفكر',        mon:'2026-05', amount:3000,  paid:0,     status:'overdue', method:'',          due:'2026-05-10', paidAt:''},
+];
+
+// ── Posts (Content Calendar) ──────────────────────────
+var POSTS = [
+  // مطعم الريف - يوليو
+  {id:'p01', title:'طبق الأسبوع — محشي كوسة',             client:'مطعم الريف المصري',   platforms:['ig','fb'], type:'صورة',   status:'published', date:'2026-07-01', time:'13:00', assign:'مصمم جرافيك'},
+  {id:'p02', title:'خلف الكواليس — المطبخ',                client:'مطعم الريف المصري',   platforms:['ig','tt'], type:'ريل',    status:'published', date:'2026-07-03', time:'15:00', assign:'مونتير'},
+  {id:'p03', title:'عرض الصيف — فطار عائلي',               client:'مطعم الريف المصري',   platforms:['ig','fb'], type:'صورة',   status:'approved',  date:'2026-07-07', time:'12:00', assign:'مصمم جرافيك'},
+  {id:'p04', title:'وصفة اليوم — سلطة الفراخ',             client:'مطعم الريف المصري',   platforms:['ig'],      type:'ريل',    status:'review',    date:'2026-07-10', time:'14:00', assign:'مونتير'},
+  // النيل للعقارات - يوليو
+  {id:'p05', title:'مشروع التجمع الخامس — وحدات جديدة',    client:'شركة النيل للعقارات', platforms:['fb','li'],  type:'صورة',   status:'published', date:'2026-07-02', time:'11:00', assign:'مصمم جرافيك'},
+  {id:'p06', title:'نصايح اختيار الشقة في القاهرة الجديدة',client:'شركة النيل للعقارات', platforms:['fb','li'],  type:'كاروسيل',status:'approved',  date:'2026-07-08', time:'10:00', assign:'كوبي رايتر'},
+  {id:'p07', title:'فيديو جولة في مشروع أكتوبر',           client:'شركة النيل للعقارات', platforms:['fb','yt'],  type:'فيديو',  status:'design',    date:'2026-07-15', time:'16:00', assign:'مونتير'},
+  {id:'p08', title:'إنفوجرافيك — أسعار العقارات 2026',     client:'شركة النيل للعقارات', platforms:['fb','li'],  type:'إنفوجرافيك',status:'writing', date:'2026-07-20', time:'11:00', assign:'كوبي رايتر'},
+  // كوزين - يوليو
+  {id:'p09', title:'كوليكشن الصيف — لوكات جديدة',          client:'برند كوزين للملابس',  platforms:['ig','tt'],  type:'ريل',    status:'published', date:'2026-07-01', time:'18:00', assign:'مصمم جرافيك'},
+  {id:'p10', title:'بوست تفاعل — إيه لونك المفضل الصيف؟',  client:'برند كوزين للملابس',  platforms:['ig','fb'],  type:'صورة',   status:'review',    date:'2026-07-09', time:'19:00', assign:'مصمم جرافيك'},
+  {id:'p11', title:'ستوري بول — صيف أم شتا أحسن؟',         client:'برند كوزين للملابس',  platforms:['ig'],       type:'ستوري',  status:'writing',   date:'2026-07-12', time:'20:00', assign:'كوبي رايتر'},
+  // أوزون - يوليو
+  {id:'p12', title:'روتين العناية بالبشرة صيفاً',           client:'مركز أوزون للبشرة',   platforms:['ig','tt'],  type:'ريل',    status:'review',    date:'2026-07-06', time:'17:00', assign:'مونتير'},
+  {id:'p13', title:'منتج الشهر — كريم SPF 50',              client:'مركز أوزون للبشرة',   platforms:['ig','fb'],  type:'صورة',   status:'approved',  date:'2026-07-11', time:'14:00', assign:'مصمم جرافيك'},
+  {id:'p14', title:'نصيحة الأسبوع — حماية البشرة من الشمس',client:'مركز أوزون للبشرة',   platforms:['ig'],       type:'كاروسيل',status:'writing',   date:'2026-07-18', time:'15:00', assign:'كوبي رايتر'},
+  // سيلا - يوليو
+  {id:'p15', title:'مشروبات الصيف — الجديد في المنيو',      client:'كافيه سيلا',          platforms:['ig','fb'],  type:'صورة',   status:'published', date:'2026-07-02', time:'16:00', assign:'مصمم جرافيك'},
+  {id:'p16', title:'أجواء سيلا — صيف 2026',                 client:'كافيه سيلا',          platforms:['ig','tt'],  type:'ريل',    status:'design',    date:'2026-07-13', time:'18:00', assign:'مونتير'},
+  {id:'p17', title:'عرض Happy Hour — من 4 لـ 7',            client:'كافيه سيلا',          platforms:['ig','fb'],  type:'صورة',   status:'writing',   date:'2026-07-16', time:'10:00', assign:'كوبي رايتر'},
+  // مكتبة الفكر - يوليو
+  {id:'p18', title:'موسم الأطفال — كتب ما قبل المدرسة',     client:'مكتبة الفكر',         platforms:['fb','ig'],  type:'صورة',   status:'design',    date:'2026-07-08', time:'11:00', assign:'مصمم جرافيك'},
+  {id:'p19', title:'اقتباس ملهم — كل أسبوع كتاب',          client:'مكتبة الفكر',         platforms:['ig','fb'],  type:'صورة',   status:'writing',   date:'2026-07-14', time:'09:00', assign:'كوبي رايتر'},
+  // أغسطس - تخطيط
+  {id:'p20', title:'كاليندر أغسطس — مطعم الريف',            client:'مطعم الريف المصري',   platforms:['ig','fb'],  type:'كاروسيل',status:'writing',   date:'2026-08-01', time:'12:00', assign:'كوبي رايتر'},
+  {id:'p21', title:'حملة العودة للمدرسة — مكتبة الفكر',     client:'مكتبة الفكر',         platforms:['fb','ig'],  type:'فيديو',  status:'writing',   date:'2026-08-05', time:'10:00', assign:'مونتير'},
+  {id:'p22', title:'كوليكشن خريف كوزين — تيزر',             client:'برند كوزين للملابس',  platforms:['ig','tt'],  type:'ريل',    status:'writing',   date:'2026-08-10', time:'18:00', assign:'مصمم جرافيك'},
+];
+
+// ── Scheduled Posts ───────────────────────────────────
+var SCHED_POSTS = [
+  {id:'s01', clientId:'c03', calendarId:'p09', calendarTitle:'كوليكشن الصيف — لوكات جديدة',
+   platforms:['instagram','tiktok'], type:'ريل', caption:'الصيف جه معاه كوليكشن كوزين الجديد 🌞\nلوكات خفيفة وأنيقة لأحلى صيف\n\n👗 متاح أونلاين وفي الفروع\n#كوزين #صيف2026 #موضة',
+   hashtags:'#كوزين #موضة #صيف2026 #ستايل', scheduledAt:'2026-07-01T18:00', status:'published', createdAt:'2026-07-01T10:00'},
+
+  {id:'s02', clientId:'c01', calendarId:'p03', calendarTitle:'عرض الصيف — فطار عائلي',
+   platforms:['instagram','facebook'], type:'صورة', caption:'عيلتك تستاهل أحلى فطار 🍳\nعرض الصيف من الريف المصري\nفطار عائلي كامل بـ 199 جنيه فقط\n\n📍 جميع الفروع\n⏰ من 8 صباحاً',
+   hashtags:'#الريف_المصري #فطار #عرض_خاص #مصر', scheduledAt:'2026-07-07T12:00', status:'scheduled', createdAt:'2026-07-05T09:00'},
+
+  {id:'s03', clientId:'c02', calendarId:'p06', calendarTitle:'نصايح اختيار الشقة في القاهرة الجديدة',
+   platforms:['facebook','linkedin'], type:'كاروسيل', caption:'قبل ما تشتري شقة في القاهرة الجديدة اقرأ ده 🏠\n5 نصايح مهمة من خبراء النيل للعقارات\n\n💬 تواصل معنا للاستشارة المجانية',
+   hashtags:'#عقارات #القاهرة_الجديدة #نصائح_عقارية', scheduledAt:'2026-07-08T10:00', status:'scheduled', createdAt:'2026-07-05T10:00'},
+
+  {id:'s04', clientId:'c04', calendarId:'p13', calendarTitle:'منتج الشهر — كريم SPF 50',
+   platforms:['instagram','facebook'], type:'صورة', caption:'جلدك يستاهل الحماية الكاملة ☀️\nكريم SPF 50 الجديد من أوزون\nحماية تدوم 8 ساعات\n\n✨ متاح في الفرع والأونلاين\n#أوزون #عناية_بالبشرة',
+   hashtags:'#أوزون #SPF #بشرة #تجميل', scheduledAt:'2026-07-11T14:00', status:'scheduled', createdAt:'2026-07-05T11:00'},
+];
+
+// ── Seed function ────────────────────────────────────
+function seedAll() {
+  localStorage.setItem('sp_clients',    JSON.stringify(CLIENTS));
+  localStorage.setItem('sp_tasks',      JSON.stringify(TASKS));
+  localStorage.setItem('sp_invoices',   JSON.stringify(INVOICES));
+  localStorage.setItem('sp_posts',      JSON.stringify(POSTS));
+  localStorage.setItem('sp_sched_posts',JSON.stringify(SCHED_POSTS));
+  localStorage.removeItem('sp_session');
+  // Reset users too
+  var VER = 'v2';
+  var DEFAULT_USERS = [
+    {id:'u01', name:'المدير العام',            role:'gm',          active:true},
+    {id:'u02', name:'مدير مبيعات',             role:'sales_mgr',   active:true},
+    {id:'u03', name:'مندوب مبيعات',            role:'sales',       active:true},
+    {id:'u04', name:'مدير أكونت',              role:'account_dir', active:true},
+    {id:'u05', name:'أكونت مانجر',             role:'account',     active:true},
+    {id:'u06', name:'مدير محتوى',              role:'content_mgr', active:true},
+    {id:'u07', name:'كوبي رايتر',              role:'copy',        active:true},
+    {id:'u08', name:'مصمم جرافيك',             role:'design',      active:true},
+    {id:'u09', name:'مونتير',                  role:'video',       active:true},
+    {id:'u10', name:'ناشر',                    role:'publish',     active:true},
+    {id:'u11', name:'مدير إعلانات',            role:'ads_mgr',     active:true},
+    {id:'u12', name:'متخصص إعلانات مدفوعة',   role:'paidads',     active:true},
+    {id:'u13', name:'محاسب',                   role:'finance',     active:true},
+    {id:'u14', name:'مدير موارد بشرية',        role:'hr',          active:true},
+  ];
+  localStorage.setItem('sp_users',   JSON.stringify(DEFAULT_USERS));
+  localStorage.setItem('sp_users_v', VER);
+  var msg = document.getElementById('doneMsg');
+  msg.classList.add('show');
+  setTimeout(function(){ window.location.href='login.html'; }, 2000);
+}
+
+function resetAll() {
+  if (!confirm('هتمسح كل البيانات من النظام — متأكد؟')) return;
+  ['sp_clients','sp_tasks','sp_invoices','sp_posts','sp_sched_posts','sp_reports','sp_session'].forEach(function(k){
+    localStorage.removeItem(k);
+  });
+  alert('تم مسح كل البيانات.');
+}
+</script>
+</body>
+</html>
+

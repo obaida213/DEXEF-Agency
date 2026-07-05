@@ -1,0 +1,650 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تاسك بورد — DEXEF</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --dark:#1E293B;--dark2:#0F172A;--org:#F97316;--org2:#EA6C0A;
+  --wht:#FFFFFF;--bg:#F1F5F9;--card:#FFFFFF;
+  --txt:#1E293B;--sub:#64748B;--brd:#E2E8F0;
+  --grn:#10B981;--red:#EF4444;--yel:#F59E0B;--blu:#3B82F6;--pur:#8B5CF6;
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* ── Topbar ── */
+.topbar{background:var(--dark2);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200;border-bottom:3px solid var(--org)}
+.logo{color:var(--wht);font-size:17px;font-weight:800}.logo span{color:var(--org)}
+.nav{display:flex;gap:4px}
+.nav a{color:#94A3B8;text-decoration:none;font-size:13px;padding:6px 11px;border-radius:6px;transition:.2s}
+.nav a:hover{color:var(--wht);background:rgba(255,255,255,.08)}
+.nav a.active{color:var(--wht);background:var(--org)}
+
+/* ── Page header ── */
+.ph{background:var(--dark);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ph h1{color:var(--wht);font-size:20px;font-weight:700}
+.ph p{color:#94A3B8;font-size:13px;margin-top:2px}
+.btn-add{background:var(--org);color:var(--wht);border:none;padding:9px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.2s;white-space:nowrap}
+.btn-add:hover{background:var(--org2)}
+
+/* ── Stats ── */
+.stats{display:flex;gap:12px;padding:16px 24px;overflow-x:auto}
+.sc{background:var(--card);border-radius:10px;padding:14px 18px;border:1px solid var(--brd);display:flex;align-items:center;gap:12px;min-width:150px;flex:1}
+.sc-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.sc-num{font-size:22px;font-weight:800;line-height:1}
+.sc-lbl{font-size:11px;color:var(--sub);margin-top:2px}
+
+/* ── Controls ── */
+.controls{padding:0 24px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-wrap{position:relative;min-width:200px}
+.search-wrap input{width:100%;padding:8px 14px 8px 36px;border:1px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;background:var(--card);outline:none;transition:.2s}
+.search-wrap input:focus{border-color:var(--org);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.search-wrap::before{content:"🔍";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px}
+.fsel{padding:8px 12px;border:1px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;background:var(--card);color:var(--txt);cursor:pointer;outline:none}
+.fsel:focus{border-color:var(--org)}
+.spacer{flex:1}
+.view-btns{display:flex;gap:2px;background:var(--bg);border:1px solid var(--brd);border-radius:8px;padding:3px}
+.vbtn{padding:6px 14px;border:none;border-radius:6px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;background:transparent;color:var(--sub);transition:.15s}
+.vbtn.on{background:var(--card);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+/* ── Kanban ── */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0 24px 28px;min-height:60vh}
+.col{background:#F8FAFC;border-radius:14px;border:1px solid var(--brd);display:flex;flex-direction:column;min-height:400px}
+.col-head{padding:14px 16px;border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:space-between}
+.col-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.col-count{background:rgba(255,255,255,.3);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.col-body{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.add-col{margin:8px 12px 12px;background:transparent;border:2px dashed var(--brd);border-radius:8px;padding:8px;font-family:'Cairo',sans-serif;font-size:12px;color:var(--sub);cursor:pointer;transition:.2s;text-align:center}
+.add-col:hover{border-color:var(--org);color:var(--org);background:rgba(249,115,22,.04)}
+
+/* column header colors */
+.col-new    .col-head{background:#EFF6FF;border-bottom:1px solid #BFDBFE}
+.col-new    .col-title{color:#1D4ED8}
+.col-wip    .col-head{background:#FFF7ED;border-bottom:1px solid #FED7AA}
+.col-wip    .col-title{color:#C2410C}
+.col-rev    .col-head{background:#FFFBEB;border-bottom:1px solid #FDE68A}
+.col-rev    .col-title{color:#92400E}
+.col-done   .col-head{background:#ECFDF5;border-bottom:1px solid #A7F3D0}
+.col-done   .col-title{color:#065F46}
+
+/* ── Task card ── */
+.task-card{background:var(--wht);border-radius:10px;border:1px solid var(--brd);padding:13px 14px;cursor:pointer;transition:.2s;position:relative}
+.task-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-1px);border-color:#CBD5E1}
+.task-card.overdue{border-right:3px solid var(--red)}
+.task-card.due-soon{border-right:3px solid var(--yel)}
+.task-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:6px;line-height:1.4}
+.task-client{font-size:11px;color:var(--sub);margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.task-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:10px}
+.task-dept{font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px}
+.task-due{font-size:11px;display:flex;align-items:center;gap:4px}
+.due-ok{color:var(--sub)}
+.due-warn{color:var(--yel);font-weight:600}
+.due-over{color:var(--red);font-weight:600}
+.pri-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.pri-high{background:var(--red)}
+.pri-med{background:var(--yel)}
+.pri-low{background:var(--grn)}
+.task-actions{display:flex;gap:4px;position:absolute;top:8px;left:8px;opacity:0;transition:.2s}
+.task-card:hover .task-actions{opacity:1}
+.ta{width:24px;height:24px;border:none;border-radius:5px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.ta-e{background:#EFF6FF;color:var(--blu)}.ta-e:hover{background:var(--blu);color:var(--wht)}
+.ta-d{background:#FEF2F2;color:var(--red)}.ta-d:hover{background:var(--red);color:var(--wht)}
+
+/* ── Badge ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+
+/* ── List view ── */
+.list-wrap{padding:0 24px 28px}
+.list-tbl-wrap{background:var(--card);border-radius:12px;border:1px solid var(--brd);overflow:hidden}
+.list-tbl{width:100%;border-collapse:collapse}
+.list-tbl th{background:var(--dark);color:var(--wht);padding:12px 14px;font-size:11px;font-weight:600;text-align:right}
+.list-tbl td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--brd);vertical-align:middle}
+.list-tbl tr:last-child td{border-bottom:none}
+.list-tbl tr:hover td{background:#FAFBFC}
+.acts{display:flex;gap:5px}
+.ai{width:28px;height:28px;border:none;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.ai-e{background:#EFF6FF;color:var(--blu)}.ai-e:hover{background:var(--blu);color:var(--wht)}
+.ai-d{background:#FEF2F2;color:var(--red)}.ai-d:hover{background:var(--red);color:var(--wht)}
+.ai-done{background:#ECFDF5;color:var(--grn)}.ai-done:hover{background:var(--grn);color:var(--wht)}
+
+/* ── Modal ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:16px;width:640px;max-width:95vw;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.mh{background:var(--dark);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0;position:sticky;top:0;z-index:1}
+.mh h2{color:var(--wht);font-size:15px;font-weight:700}
+.mc{width:30px;height:30px;background:rgba(255,255,255,.12);border:none;color:var(--wht);border-radius:7px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
+.mb{padding:22px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fi{display:flex;flex-direction:column;gap:5px}
+.fi.full{grid-column:1/-1}
+.fi label{font-size:12px;font-weight:700;color:var(--txt)}.fi label span{color:var(--red)}
+.fi input,.fi select,.fi textarea{padding:9px 12px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--txt);background:var(--bg);outline:none;transition:.2s}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-color:var(--org);background:var(--wht);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.fi textarea{resize:vertical;min-height:80px}
+.slbl{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.5px;padding-top:4px;border-top:1px solid var(--brd)}
+.mf{padding:0 22px 22px;display:flex;justify-content:space-between;align-items:center}
+.mf-btns{display:flex;gap:10px}
+.btn-c{background:var(--bg);color:var(--sub);border:1px solid var(--brd);padding:9px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;cursor:pointer;font-weight:600}
+.btn-s{background:var(--org);color:var(--wht);border:none;padding:9px 22px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.btn-s:hover{background:var(--org2)}
+.btn-done{background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;padding:9px 16px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.btn-done:hover{background:var(--grn);color:var(--wht)}
+
+/* alert */
+.alert{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--grn);color:var(--wht);padding:11px 22px;border-radius:10px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.alert.show{opacity:1}.alert.err{background:var(--red)}
+
+/* empty */
+.empty{text-align:center;padding:40px;color:var(--sub)}
+.empty-ic{font-size:36px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <a href="index.html" class="logo" style="text-decoration:none">🚀 <span>DEXEF</span> Agency</a>
+  <nav class="nav">
+    <a href="gm-dashboard.html">🏠 الرئيسية</a>
+    <a href="client-database.html">👥 العملاء</a>
+    <a href="content-calendar.html">📅 المحتوى</a>
+    <a href="task-board.html" class="active">✅ المهام</a>
+    <a href="payment-tracker.html">💰 المدفوعات</a>
+    <a href="monthly-report.html">📊 التقارير</a>
+  </nav>
+</div>
+
+<!-- Page header -->
+<div class="ph">
+  <div>
+    <h1>✅ تاسك بورد — سجل المهام</h1>
+    <p>تتبع مهام كل موظف وكل قسم في مكان واحد</p>
+  </div>
+  <button class="btn-add" onclick="openAdd()">+ مهمة جديدة</button>
+</div>
+
+<!-- Stats -->
+<div class="stats" id="stats"></div>
+
+<!-- Controls -->
+<div class="controls">
+  <div class="search-wrap">
+    <input type="text" id="srch" placeholder="ابحث في المهام..." oninput="render()">
+  </div>
+  <select class="fsel" id="fDept" onchange="render()">
+    <option value="">كل الأقسام</option>
+    <option value="account">أكونت مانجمنت</option>
+    <option value="copy">كوبي رايتينج</option>
+    <option value="design">ديزاين</option>
+    <option value="video">فيديو</option>
+    <option value="publishing">نشر</option>
+    <option value="paidads">إعلانات مدفوعة</option>
+    <option value="finance">فاينانس</option>
+    <option value="sales">مبيعات</option>
+    <option value="hr">HR</option>
+    <option value="ops">عمليات</option>
+  </select>
+  <select class="fsel" id="fClient" onchange="render()"><option value="">كل العملاء</option></select>
+  <select class="fsel" id="fPri" onchange="render()">
+    <option value="">كل الأولويات</option>
+    <option value="high">عالية 🔴</option>
+    <option value="med">متوسطة 🟡</option>
+    <option value="low">منخفضة 🟢</option>
+  </select>
+  <select class="fsel" id="fAssign" onchange="render()"><option value="">كل الموظفين</option></select>
+  <div class="spacer"></div>
+  <div class="view-btns">
+    <button class="vbtn on" id="vKan" onclick="setView('kan')">🗂 كانبان</button>
+    <button class="vbtn" id="vList" onclick="setView('list')">📋 قائمة</button>
+  </div>
+</div>
+
+<!-- Kanban -->
+<div id="kanView" class="kanban">
+  <div class="col col-new">
+    <div class="col-head"><span class="col-title">🆕 جديدة<span class="col-count" id="cnt-new">0</span></span></div>
+    <div class="col-body" id="col-new"></div>
+    <button class="add-col" onclick="openAdd('new')">+ إضافة مهمة</button>
+  </div>
+  <div class="col col-wip">
+    <div class="col-head"><span class="col-title">⚡ قيد التنفيذ<span class="col-count" id="cnt-wip">0</span></span></div>
+    <div class="col-body" id="col-wip"></div>
+    <button class="add-col" onclick="openAdd('wip')">+ إضافة مهمة</button>
+  </div>
+  <div class="col col-rev">
+    <div class="col-head"><span class="col-title">👀 مراجعة<span class="col-count" id="cnt-rev">0</span></span></div>
+    <div class="col-body" id="col-rev"></div>
+    <button class="add-col" onclick="openAdd('review')">+ إضافة مهمة</button>
+  </div>
+  <div class="col col-done">
+    <div class="col-head"><span class="col-title">✅ مكتملة<span class="col-count" id="cnt-done">0</span></span></div>
+    <div class="col-body" id="col-done"></div>
+    <button class="add-col" onclick="openAdd('done')">+ إضافة مهمة</button>
+  </div>
+</div>
+
+<!-- List view -->
+<div id="listView" class="list-wrap" style="display:none">
+  <div class="list-tbl-wrap">
+    <table class="list-tbl">
+      <thead><tr>
+        <th>المهمة</th><th>العميل</th><th>القسم</th><th>المسؤول</th>
+        <th>الأولوية</th><th>الاستحقاق</th><th>الحالة</th><th>إجراءات</th>
+      </tr></thead>
+      <tbody id="listBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="ov" onclick="closeBg(event)">
+  <div class="modal">
+    <div class="mh">
+      <h2 id="mtitle">مهمة جديدة</h2>
+      <button class="mc" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mb">
+      <div class="fg">
+        <span class="slbl">تفاصيل المهمة</span>
+        <div class="fi full">
+          <label>عنوان المهمة <span>*</span></label>
+          <input type="text" id="fTitle" placeholder="مثال: كتابة كوبي بوستات أبريل — بوتيك لونا">
+        </div>
+        <div class="fi full">
+          <label>الوصف</label>
+          <textarea id="fDesc" placeholder="تفاصيل المهمة..."></textarea>
+        </div>
+
+        <span class="slbl">التصنيف والتعيين</span>
+        <div class="fi">
+          <label>القسم المسؤول <span>*</span></label>
+          <select id="fDept2">
+            <option value="account">👤 أكونت مانجمنت</option>
+            <option value="copy">✍️ كوبي رايتينج</option>
+            <option value="design">🎨 ديزاين</option>
+            <option value="video">🎬 فيديو</option>
+            <option value="publishing">📤 نشر</option>
+            <option value="paidads">📣 إعلانات مدفوعة</option>
+            <option value="finance">💰 فاينانس</option>
+            <option value="sales">🤝 مبيعات</option>
+            <option value="hr">👥 HR</option>
+            <option value="ops">⚙️ عمليات</option>
+          </select>
+        </div>
+        <div class="fi">
+          <label>المسؤول (الموظف) <span>*</span></label>
+          <input type="text" id="fAssign2" placeholder="اسم الموظف">
+        </div>
+        <div class="fi">
+          <label>العميل المرتبط</label>
+          <select id="fCli"></select>
+        </div>
+        <div class="fi">
+          <label>الأولوية <span>*</span></label>
+          <select id="fPri2">
+            <option value="high">🔴 عالية</option>
+            <option value="med">🟡 متوسطة</option>
+            <option value="low">🟢 منخفضة</option>
+          </select>
+        </div>
+
+        <span class="slbl">التوقيت</span>
+        <div class="fi">
+          <label>تاريخ الاستحقاق <span>*</span></label>
+          <input type="date" id="fDue">
+        </div>
+        <div class="fi">
+          <label>الحالة <span>*</span></label>
+          <select id="fStat">
+            <option value="new">🆕 جديدة</option>
+            <option value="wip">⚡ قيد التنفيذ</option>
+            <option value="review">👀 مراجعة</option>
+            <option value="done">✅ مكتملة</option>
+            <option value="cancelled">❌ ملغية</option>
+          </select>
+        </div>
+        <div class="fi full">
+          <label>ملاحظات</label>
+          <textarea id="fNotes" placeholder="أي ملاحظات إضافية..." style="min-height:60px"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn-done" id="btnDone" onclick="markDone()">✅ تأشير كمكتملة</button>
+      <div class="mf-btns">
+        <button class="btn-c" onclick="closeModal()">إلغاء</button>
+        <button class="btn-s" onclick="saveTask()">💾 حفظ المهمة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="alert" id="alert"></div>
+
+<script>
+const KEY='sp_tasks', CKEY='sp_clients';
+let tasks=JSON.parse(localStorage.getItem(KEY)||'[]').map(t=>({...t,assign:t.assign||t.assignee||''}));
+let clients=JSON.parse(localStorage.getItem(CKEY)||'[]');
+let editId=null, curView='kan';
+let TASK_MY_ONLY=false, TASK_MY_NAME='', TASK_DEPT_FILTER=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5)}
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks))}
+
+const DEPT={
+  account:{lbl:'أكونت مانجمنت',bg:'#EFF6FF',fg:'#1D4ED8'},
+  copy:   {lbl:'كوبي رايتينج', bg:'#F5F3FF',fg:'#7C3AED'},
+  design: {lbl:'ديزاين',        bg:'#FDF4FF',fg:'#A21CAF'},
+  video:  {lbl:'فيديو',         bg:'#F0FDF4',fg:'#059669'},
+  publishing:{lbl:'نشر',        bg:'#ECFDF5',fg:'#065F46'},
+  paidads:{lbl:'إعلانات',       bg:'#FFF7ED',fg:'#C2410C'},
+  finance:{lbl:'فاينانس',       bg:'#FFFBEB',fg:'#92400E'},
+  sales:  {lbl:'مبيعات',        bg:'#F0FDF4',fg:'#166534'},
+  hr:     {lbl:'HR',            bg:'#FEF2F2',fg:'#B91C1C'},
+  ops:    {lbl:'عمليات',        bg:'#F8FAFC',fg:'#475569'},
+};
+const STAT_LBL={new:'جديدة',wip:'قيد التنفيذ',review:'مراجعة',done:'مكتملة',cancelled:'ملغية'};
+const STAT_CLS={new:'s-new',wip:'s-wip',review:'s-rev',done:'s-done',cancelled:'s-can'};
+const PRI={high:{lbl:'عالية',cls:'pri-high'},med:{lbl:'متوسطة',cls:'pri-med'},low:{lbl:'منخفضة',cls:'pri-low'}};
+
+// ── Seed sample tasks ─────────────────────────
+if(!tasks.length){
+  const today=new Date(), fmt=(d)=>{const t=new Date(today);t.setDate(today.getDate()+d);return t.toISOString().split('T')[0]};
+  const cn=clients[0]?.name||'عميل عام', c2=clients[1]?.name||cn;
+  tasks=[
+    {id:uid(),title:`كتابة كوبي بوستات الشهر — ${cn}`,desc:'كتابة 20 كوبي لبوستات الشهر القادم',dept:'copy',assign:'ريم أحمد',client:cn,pri:'high',due:fmt(3),status:'wip',notes:'',created:fmt(0)},
+    {id:uid(),title:`تصميم الكريتيف إعلانات — ${cn}`,desc:'3 كريتيف للإعلانات المدفوعة',dept:'design',assign:'كريم محمد',client:cn,pri:'high',due:fmt(5),status:'wip',notes:'الألوان: برتقالي وأبيض',created:fmt(-1)},
+    {id:uid(),title:`مراجعة وجدولة بوستات الأسبوع — ${c2}`,desc:'',dept:'publishing',assign:'منى علي',client:c2,pri:'med',due:fmt(2),status:'review',notes:'',created:fmt(-1)},
+    {id:uid(),title:`متابعة سداد فاتورة شهر يونيو — ${cn}`,desc:'',dept:'finance',assign:'هنا عمر',client:cn,pri:'high',due:fmt(-2),status:'new',notes:'',created:fmt(-3)},
+    {id:uid(),title:`تسليم تقرير الأداء الشهري — ${c2}`,desc:'تقرير كامل بنتائج الشهر',dept:'account',assign:'سارة خالد',client:c2,pri:'med',due:fmt(7),status:'new',notes:'',created:fmt(0)},
+    {id:uid(),title:'إعداد عرض سعر عميل جديد',desc:'',dept:'sales',assign:'أحمد سامي',client:'',pri:'med',due:fmt(1),status:'wip',notes:'',created:fmt(0)},
+    {id:uid(),title:`رفع فيديو ريلز — ${cn}`,desc:'',dept:'video',assign:'عمر يوسف',client:cn,pri:'low',due:fmt(8),status:'new',notes:'',created:fmt(0)},
+    {id:uid(),title:'مراجعة عقود التجديد الشهر القادم',desc:'',dept:'ops',assign:'ليلى حسن',client:'',pri:'low',due:fmt(14),status:'new',notes:'',created:fmt(0)},
+    {id:uid(),title:`ضبط الإعلانات — ${c2}`,desc:'',dept:'paidads',assign:'كريم محمد',client:c2,pri:'high',due:fmt(4),status:'wip',notes:'',created:fmt(-1)},
+    {id:uid(),title:`تصميم لوجو عميل جديد`,desc:'',dept:'design',assign:'كريم محمد',client:'',pri:'low',due:fmt(10),status:'done',notes:'',created:fmt(-5)},
+  ];
+  save();
+}
+
+// ── Due date helper ───────────────────────────
+function dueLabel(due){
+  if(!due) return {html:'—',cls:''};
+  const today=new Date(); today.setHours(0,0,0,0);
+  const d=new Date(due); const diff=Math.round((d-today)/(1000*60*60*24));
+  const fmt=d.toLocaleDateString('ar-EG',{month:'short',day:'numeric'});
+  if(diff<0)  return {html:`⚠️ ${fmt} (متأخر ${Math.abs(diff)} يوم)`,cls:'due-over',over:true};
+  if(diff===0)return {html:`🔴 اليوم`,cls:'due-over',over:false};
+  if(diff<=3) return {html:`🔔 ${fmt} (${diff} أيام)`,cls:'due-warn',soon:true};
+  return {html:fmt,cls:'due-ok'};
+}
+
+// ── Populate filters ──────────────────────────
+function populateFilters(){
+  const names=[...new Set(clients.map(c=>c.name))];
+  const assigns=[...new Set(tasks.map(t=>t.assign).filter(Boolean))];
+  const fc=document.getElementById('fClient'), fa=document.getElementById('fAssign');
+  const curC=fc.value, curA=fa.value;
+  fc.innerHTML='<option value="">كل العملاء</option>'+names.map(n=>`<option value="${n}" ${curC===n?'selected':''}>${n}</option>`).join('');
+  fa.innerHTML='<option value="">كل الموظفين</option>'+assigns.map(a=>`<option value="${a}" ${curA===a?'selected':''}>${a}</option>`).join('');
+  const fCli=document.getElementById('fCli');
+  fCli.innerHTML='<option value="">— بدون عميل —</option>'+names.map(n=>`<option value="${n}">${n}</option>`).join('');
+}
+
+// ── Filtered tasks ────────────────────────────
+function getFiltered(){
+  const q=document.getElementById('srch').value.toLowerCase();
+  const fd=document.getElementById('fDept').value;
+  const fc=document.getElementById('fClient').value;
+  const fp=document.getElementById('fPri').value;
+  const fa=document.getElementById('fAssign').value;
+  return tasks.filter(t=>{
+    if(TASK_MY_ONLY && t.assign!==TASK_MY_NAME) return false;
+    if(TASK_DEPT_FILTER && TASK_DEPT_FILTER.indexOf(t.dept)===-1) return false;
+    if(q && !t.title.toLowerCase().includes(q) && !(t.assign||'').toLowerCase().includes(q)) return false;
+    if(fd && t.dept!==fd) return false;
+    if(fc && t.client!==fc) return false;
+    if(fp && t.pri!==fp) return false;
+    if(fa && t.assign!==fa) return false;
+    return true;
+  });
+}
+
+// ── Stats ─────────────────────────────────────
+function renderStats(){
+  const all=tasks;
+  const total=all.length;
+  const done=all.filter(t=>t.status==='done').length;
+  const overdue=all.filter(t=>t.status!=='done'&&t.status!=='cancelled'&&t.due&&new Date(t.due)<new Date()).length;
+  const high=all.filter(t=>t.pri==='high'&&t.status!=='done').length;
+  const wip=all.filter(t=>t.status==='wip').length;
+  document.getElementById('stats').innerHTML=`
+    <div class="sc"><div class="sc-icon" style="background:#EFF6FF">📋</div><div><div class="sc-num">${total}</div><div class="sc-lbl">إجمالي المهام</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#FFF7ED">⚡</div><div><div class="sc-num" style="color:#C2410C">${wip}</div><div class="sc-lbl">قيد التنفيذ</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#ECFDF5">✅</div><div><div class="sc-num" style="color:#059669">${done}</div><div class="sc-lbl">مكتملة</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#FEF2F2">⚠️</div><div><div class="sc-num" style="color:#DC2626">${overdue}</div><div class="sc-lbl">متأخرة</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#FFFBEB">🔴</div><div><div class="sc-num" style="color:#D97706">${high}</div><div class="sc-lbl">أولوية عالية</div></div></div>
+  `;
+}
+
+// ── Task card HTML ─────────────────────────────
+function cardHTML(t){
+  const d=DEPT[t.dept]||{lbl:t.dept,bg:'#F1F5F9',fg:'#64748B'};
+  const p=PRI[t.pri]||PRI.med;
+  const due=dueLabel(t.due);
+  const border=due.over?'overdue':due.soon?'due-soon':'';
+  return `<div class="task-card ${border}" onclick="openEdit('${t.id}')">
+    <div class="task-actions">
+      ${(window.SP_CAN&&window.SP_CAN('edit')&&!(window.SP_VIEW_ONLY&&window.SP_VIEW_ONLY('task-board')))?`<button class="ta ta-e" onclick="openEdit('${t.id}');event.stopPropagation()">✏️</button>`:''}
+      ${(window.SP_CAN&&window.SP_CAN('delete')&&!(window.SP_VIEW_ONLY&&window.SP_VIEW_ONLY('task-board')))?`<button class="ta ta-d" onclick="delTask('${t.id}','${t.title.replace(/'/g,'').substring(0,20)}');event.stopPropagation()">🗑</button>`:''}
+    </div>
+    <div class="task-title">${t.title}</div>
+    ${t.client?`<div class="task-client">👤 ${t.client}</div>`:''}
+    <div class="task-meta">
+      <span class="task-dept" style="background:${d.bg};color:${d.fg}">${d.lbl}</span>
+      <span class="task-due ${due.cls}">${due.html}</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+      <span style="font-size:11px;color:var(--sub)">👤 ${t.assign||'—'}</span>
+      <span><span class="pri-dot ${p.cls}"></span> <span style="font-size:10px;color:var(--sub)">${p.lbl}</span></span>
+    </div>
+  </div>`;
+}
+
+// ── Kanban render ─────────────────────────────
+function renderKan(){
+  const cols={new:[],wip:[],review:[],done:[]};
+  getFiltered().filter(t=>t.status!=='cancelled').forEach(t=>{
+    if(cols[t.status]) cols[t.status].push(t);
+  });
+  ['new','wip','review','done'].forEach(s=>{
+    document.getElementById('col-'+s).innerHTML=cols[s].length
+      ? cols[s].map(cardHTML).join('')
+      : `<div class="empty"><div class="empty-ic">📭</div><p>لا توجد مهام</p></div>`;
+    document.getElementById('cnt-'+s).textContent=cols[s].length;
+  });
+}
+
+// ── List render ───────────────────────────────
+function renderList(){
+  const data=getFiltered();
+  data.sort((a,b)=>{
+    const po={high:0,med:1,low:2};
+    return (po[a.pri]||1)-(po[b.pri]||1)||(new Date(a.due||'9999')-new Date(b.due||'9999'));
+  });
+  const statBadge={
+    new:'<span class="badge" style="background:#EFF6FF;color:#1D4ED8">🆕 جديدة</span>',
+    wip:'<span class="badge" style="background:#FFF7ED;color:#C2410C">⚡ قيد التنفيذ</span>',
+    review:'<span class="badge" style="background:#FFFBEB;color:#92400E">👀 مراجعة</span>',
+    done:'<span class="badge" style="background:#ECFDF5;color:#059669">✅ مكتملة</span>',
+    cancelled:'<span class="badge" style="background:#FEF2F2;color:#B91C1C">❌ ملغية</span>',
+  };
+  document.getElementById('listBody').innerHTML=data.length ? data.map(t=>{
+    const d=DEPT[t.dept]||{lbl:t.dept,bg:'#F1F5F9',fg:'#64748B'};
+    const p=PRI[t.pri]||PRI.med;
+    const due=dueLabel(t.due);
+    return `<tr>
+      <td style="font-weight:700;max-width:260px">${t.title}</td>
+      <td style="font-size:12px">${t.client||'—'}</td>
+      <td><span class="task-dept badge" style="background:${d.bg};color:${d.fg}">${d.lbl}</span></td>
+      <td style="font-size:12px">${t.assign||'—'}</td>
+      <td><span class="pri-dot ${p.cls}"></span> <span style="font-size:12px">${p.lbl}</span></td>
+      <td class="${due.cls}" style="font-size:12px;white-space:nowrap">${due.html}</td>
+      <td>${statBadge[t.status]||t.status}</td>
+      <td><div class="acts">
+        ${t.status!=='done'?`<button class="ai ai-done" title="مكتملة" onclick="quickDone('${t.id}')">✅</button>`:''}
+        ${(window.SP_CAN&&window.SP_CAN('edit')&&!(window.SP_VIEW_ONLY&&window.SP_VIEW_ONLY('task-board')))?`<button class="ai ai-e" onclick="openEdit('${t.id}')">✏️</button>`:''}
+        ${(window.SP_CAN&&window.SP_CAN('delete')&&!(window.SP_VIEW_ONLY&&window.SP_VIEW_ONLY('task-board')))?`<button class="ai ai-d" onclick="delTask('${t.id}','${t.title.replace(/'/g,'').substring(0,20)}')">🗑</button>`:''}​
+      </div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8"><div class="empty"><div class="empty-ic">🔍</div><p>لا توجد نتائج</p></div></td></tr>`;
+}
+
+function render(){
+  renderStats(); populateFilters();
+  if(curView==='kan') renderKan(); else renderList();
+}
+
+// ── View toggle ───────────────────────────────
+function setView(v){
+  curView=v;
+  document.getElementById('kanView').style.display=v==='kan'?'grid':'none';
+  document.getElementById('listView').style.display=v==='list'?'block':'none';
+  document.getElementById('vKan').classList.toggle('on',v==='kan');
+  document.getElementById('vList').classList.toggle('on',v==='list');
+  render();
+}
+
+// ── Modal ─────────────────────────────────────
+function openAdd(status='new'){
+  editId=null;
+  document.getElementById('mtitle').textContent='مهمة جديدة';
+  document.getElementById('btnDone').style.display='none';
+  ['fTitle','fDesc','fAssign2','fNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fDept2').value='copy';
+  document.getElementById('fCli').value='';
+  document.getElementById('fPri2').value='med';
+  document.getElementById('fStat').value=status;
+  const d=new Date(); d.setDate(d.getDate()+3);
+  document.getElementById('fDue').value=d.toISOString().split('T')[0];
+  document.getElementById('ov').classList.add('open');
+}
+
+function openEdit(id){
+  const t=tasks.find(x=>x.id===id); if(!t) return;
+  editId=id;
+  document.getElementById('mtitle').textContent='تعديل المهمة';
+  document.getElementById('btnDone').style.display=t.status!=='done'?'':'none';
+  document.getElementById('fTitle').value=t.title||'';
+  document.getElementById('fDesc').value=t.desc||'';
+  document.getElementById('fDept2').value=t.dept||'copy';
+  document.getElementById('fAssign2').value=t.assign||'';
+  document.getElementById('fCli').value=t.client||'';
+  document.getElementById('fPri2').value=t.pri||'med';
+  document.getElementById('fDue').value=t.due||'';
+  document.getElementById('fStat').value=t.status||'new';
+  document.getElementById('fNotes').value=t.notes||'';
+  document.getElementById('ov').classList.add('open');
+}
+
+function saveTask(){
+  const title=document.getElementById('fTitle').value.trim();
+  const assign=document.getElementById('fAssign2').value.trim();
+  const due=document.getElementById('fDue').value;
+  if(!title||!assign||!due){showAlert('يرجى ملء الحقول المطلوبة *','err');return}
+  const obj={
+    id:editId||uid(), title,
+    desc:document.getElementById('fDesc').value.trim(),
+    dept:document.getElementById('fDept2').value,
+    assign, client:document.getElementById('fCli').value,
+    pri:document.getElementById('fPri2').value, due,
+    status:document.getElementById('fStat').value,
+    notes:document.getElementById('fNotes').value.trim(),
+    created:editId?(tasks.find(x=>x.id===editId)?.created||new Date().toISOString().split('T')[0]):new Date().toISOString().split('T')[0]
+  };
+  if(editId){const i=tasks.findIndex(x=>x.id===editId);if(i>-1)tasks[i]=obj;}
+  else tasks.unshift(obj);
+  save(); closeModal(); render();
+  showAlert(editId?'✅ تم تحديث المهمة':'✅ تم إضافة المهمة');
+}
+
+function markDone(){
+  if(!editId) return;
+  const i=tasks.findIndex(x=>x.id===editId);
+  if(i>-1){tasks[i].status='done'; save(); closeModal(); render(); showAlert('✅ تم تأشير المهمة كمكتملة');}
+}
+
+function quickDone(id){
+  const i=tasks.findIndex(x=>x.id===id);
+  if(i>-1){tasks[i].status='done'; save(); render(); showAlert('✅ مكتملة');}
+}
+
+function delTask(id,title){
+  if(!confirm(`حذف المهمة "${title}"؟`)) return;
+  tasks=tasks.filter(t=>t.id!==id);
+  save(); render(); showAlert('🗑 تم حذف المهمة');
+}
+
+function closeModal(){document.getElementById('ov').classList.remove('open')}
+function closeBg(e){if(e.target===document.getElementById('ov'))closeModal()}
+function showAlert(msg,type=''){
+  const el=document.getElementById('alert');
+  el.textContent=msg; el.className='alert show '+(type==='err'?'err':'');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+render();
+</script>
+<script src="sp-nav.js"></script>
+<script>
+window.SP_READY = function(sess) {
+  var vo = window.SP_VIEW_ONLY && window.SP_VIEW_ONLY('task-board');
+  var canAdd = window.SP_CAN && window.SP_CAN('add') && !vo;
+  if (!canAdd) {
+    document.querySelectorAll('.btn-add,.add-col').forEach(function(el){ el.style.display='none'; });
+  }
+  if (vo) {
+    document.body.insertAdjacentHTML('afterbegin',
+      '<div style="position:fixed;top:63px;right:224px;left:0;z-index:9000;background:#FFF7ED;border-bottom:2px solid #F97316;padding:8px 20px;font-family:Cairo,sans-serif;font-size:13px;font-weight:700;color:#92400E;display:flex;align-items:center;gap:8px">'+
+      '🔒 وضع العرض فقط — لا يمكنك إضافة أو تعديل المهام</div>');
+  }
+
+  // فلترة حسب الدور
+  var roleDepts = {
+    sales_mgr:   {depts:['sales'],                                    label:'مهام قسم المبيعات'},
+    account_dir: {depts:['account'],                                  label:'مهام الأكونت'},
+    content_mgr: {depts:['copy','design','video','publishing'],       label:'مهام فريق المحتوى'},
+    ads_mgr:     {depts:['paidads'],                                  label:'مهام الإعلانات'},
+  };
+
+  if(roleDepts[sess.role]){
+    // مدير متخصص — يشوف قسمه بس
+    TASK_DEPT_FILTER = roleDepts[sess.role].depts;
+    var ph = document.querySelector('.ph p');
+    if(ph) ph.textContent = roleDepts[sess.role].label + ' — ' + sess.name;
+    // إخفاء فلتر القسم (مثبّت تلقائياً)
+    var fd = document.getElementById('fDept');
+    if(fd) fd.style.display='none';
+  } else if(['gm','hr'].indexOf(sess.role)===-1){
+    // فريق → مهامه هو بس
+    TASK_MY_ONLY = true;
+    TASK_MY_NAME = sess.name;
+    var h1 = document.querySelector('.ph h1');
+    if(h1) h1.textContent = '✅ مهامي';
+    var ph2 = document.querySelector('.ph p');
+    if(ph2) ph2.textContent = 'المهام المعينة ليك — ' + sess.name;
+    var fa = document.getElementById('fAssign');
+    if(fa) fa.style.display='none';
+    var fd2 = document.getElementById('fDept');
+    if(fd2) fd2.style.display='none';
+  }
+  // gm و hr يشوفوا كل شيء بدون فلترة
+
+  render();
+};
+</script></body>
+</html>
+

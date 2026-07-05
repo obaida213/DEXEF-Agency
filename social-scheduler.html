@@ -1,0 +1,444 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة المنصات — DEXEF</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --dark:#1E293B;--dark2:#0F172A;--org:#F97316;--org2:#EA6C0A;
+  --wht:#FFFFFF;--bg:#F1F5F9;--card:#FFFFFF;
+  --txt:#1E293B;--sub:#64748B;--brd:#E2E8F0;
+  --grn:#10B981;--red:#EF4444;--yel:#F59E0B;--blu:#3B82F6;--pur:#8B5CF6;
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.topbar{background:var(--dark2);height:60px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--org);position:sticky;top:0;z-index:100}
+.logo{color:var(--wht);font-size:17px;font-weight:900;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo span{color:var(--org)}
+
+/* page header */
+.page-head{background:linear-gradient(135deg,var(--dark2) 0%,#1a2744 100%);padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page-head h1{color:var(--wht);font-size:20px;font-weight:900;margin-bottom:3px}
+.page-head p{color:#64748B;font-size:12px}
+.client-sel-wrap{display:flex;align-items:center;gap:10px}
+.client-sel-wrap label{color:#94A3B8;font-size:12px;font-weight:600;white-space:nowrap}
+.client-sel{background:#1E293B;border:1px solid rgba(255,255,255,.12);color:#E2E8F0;border-radius:10px;padding:8px 14px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;cursor:pointer;min-width:180px}
+.client-sel:focus{outline:none;border-color:var(--org)}
+
+/* stats */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 24px}
+.stat-card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.stat-val{font-size:24px;font-weight:900;line-height:1}
+.stat-lbl{font-size:11px;color:var(--sub);margin-top:2px}
+
+/* platforms */
+.section{padding:0 24px 16px}
+.sec-title{font-size:13px;font-weight:800;color:var(--dark);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.sec-title span{color:var(--sub);font-size:11px;font-weight:500}
+.platforms-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.plt-card{background:var(--card);border:1px solid var(--brd);border-radius:14px;overflow:hidden;transition:.2s}
+.plt-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);transform:translateY(-2px)}
+.plt-header{height:56px;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative}
+.plt-status{position:absolute;top:7px;left:7px;width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}
+.plt-status.on{background:#10B981}.plt-status.off{background:#64748B}
+.plt-body{padding:10px 12px}
+.plt-name{font-size:12px;font-weight:800;color:var(--dark);margin-bottom:3px}
+.plt-handle{font-size:10px;color:var(--sub);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plt-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;display:inline-block;margin-bottom:8px}
+.plt-badge.connected{background:#ECFDF5;color:#059669}
+.plt-badge.disconnected{background:#F1F5F9;color:#94A3B8}
+.plt-btn{width:100%;padding:6px;border-radius:7px;font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:.15s}
+.plt-btn.connect{background:var(--org);color:#fff}.plt-btn.connect:hover{background:var(--org2)}
+.plt-btn.disconnect{background:#F1F5F9;color:#64748B;border:1px solid var(--brd)}.plt-btn.disconnect:hover{background:#FEF2F2;color:var(--red);border-color:#FECACA}
+
+/* tabs */
+.tab-bar{display:flex;gap:4px;padding:0 24px 14px}
+.tab-btn{padding:7px 16px;border-radius:9px;border:1.5px solid var(--brd);background:#fff;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;transition:.15s}
+.tab-btn.active{background:var(--org);color:#fff;border-color:var(--org)}
+.tab-btn:hover:not(.active){background:#F1F5F9;border-color:#CBD5E1}
+
+/* queue */
+.queue-wrap{padding:0 24px 24px}
+.queue-card{background:var(--card);border:1px solid var(--brd);border-radius:14px;overflow:hidden}
+.queue-head{padding:14px 18px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.queue-head-title{font-size:13px;font-weight:800}
+.queue-list{display:flex;flex-direction:column}
+.queue-item{display:flex;gap:12px;align-items:flex-start;padding:12px 18px;border-bottom:1px solid var(--brd);transition:.1s}
+.queue-item:last-child{border-bottom:none}
+.queue-item:hover{background:#FAFBFC}
+.queue-plt-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.queue-info{flex:1;min-width:0}
+.queue-caption{font-size:13px;font-weight:600;color:var(--dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queue-meta{font-size:11px;color:var(--sub);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.queue-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px}
+.qs-scheduled{background:#EFF6FF;color:#2563EB}
+.qs-published{background:#ECFDF5;color:#059669}
+.qs-failed{background:#FEF2F2;color:#DC2626}
+.qs-draft{background:#F8FAFC;color:#64748B}
+.cal-badge{font-size:9px;background:#EDE9FE;color:#6D28D9;font-weight:700;padding:2px 7px;border-radius:6px}
+.queue-empty{text-align:center;padding:48px;color:var(--sub);font-size:13px}
+.queue-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-sm{width:28px;height:28px;border-radius:6px;border:1px solid var(--brd);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:.15s}
+.btn-sm:hover{background:#F1F5F9}
+.btn-sm.del:hover{background:#FEF2F2;border-color:#FECACA}
+
+/* all posts table */
+.posts-wrap{padding:0 24px 24px}
+.posts-card{background:var(--card);border:1px solid var(--brd);border-radius:14px;overflow:hidden}
+.posts-toolbar{padding:12px 16px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-sel{padding:7px 11px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:12px;color:var(--txt);background:#fff;cursor:pointer}
+.filter-sel:focus{outline:none;border-color:var(--org)}
+.posts-count{margin-right:auto;font-size:11px;color:var(--sub);font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 14px;text-align:right;font-size:11px;font-weight:700;color:var(--sub);background:#F8FAFC;border-bottom:1px solid var(--brd)}
+td{padding:11px 14px;font-size:12px;border-bottom:1px solid var(--brd);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFBFC}
+.td-caption{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.td-plt-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.td-date{color:var(--sub);font-size:11px}
+.td-actions{display:flex;gap:6px}
+.empty-state{text-align:center;padding:40px;color:var(--sub);font-size:13px}
+
+/* go to calendar button */
+.go-cal-btn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 18px;background:var(--org);color:#fff;border:none;border-radius:8px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;transition:.2s}
+.go-cal-btn:hover{background:var(--org2)}
+
+/* connect modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.2);font-family:'Cairo',sans-serif}
+.modal-head{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.modal-plt-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.modal-head h3{font-size:15px;font-weight:800}
+.modal-head p{font-size:11px;color:var(--sub);margin-top:2px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;font-weight:700;color:var(--sub);margin-bottom:6px;display:block}
+.form-input{width:100%;padding:9px 12px;border:1.5px solid var(--brd);border-radius:9px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--txt);background:#fff;transition:.15s}
+.form-input:focus{outline:none;border-color:var(--org)}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.btn-cancel{flex:1;padding:10px;border:1.5px solid var(--brd);border-radius:9px;background:#fff;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;color:var(--sub)}
+.btn-connect{flex:1;padding:10px;border:none;border-radius:9px;background:var(--org);color:#fff;font-family:'Cairo',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:.15s}
+.btn-connect:hover{background:var(--org2)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:99999;transition:.3s;opacity:0;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="logo">🚀 <span>DEXEF</span> Agency</a>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>📱 إدارة المنصات</h1>
+    <p>اربط حسابات عملائك على منصات التواصل — الجدولة تتم من كاليندر المحتوى</p>
+  </div>
+  <div class="client-sel-wrap">
+    <label>العميل:</label>
+    <select class="client-sel" id="clientSel" onchange="onClientChange()">
+      <option value="">اختر عميل...</option>
+    </select>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#FFF7ED">📱</div>
+    <div><div class="stat-val" id="statConnected">—</div><div class="stat-lbl">منصات مرتبطة</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#EFF6FF">🗓️</div>
+    <div><div class="stat-val" id="statScheduled">—</div><div class="stat-lbl">بوستات مجدولة</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#ECFDF5">✅</div>
+    <div><div class="stat-val" id="statPublished">—</div><div class="stat-lbl">نُشر هذا الشهر</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#FEF2F2">❌</div>
+    <div><div class="stat-val" id="statFailed">—</div><div class="stat-lbl">فشل في النشر</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">
+    المنصات المرتبطة
+    <span id="connCount">اختر عميلاً أولاً</span>
+  </div>
+  <div class="platforms-grid" id="platformsGrid"></div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" id="tabBtn1" onclick="switchTab('queue')">📬 البوستات المجدولة</button>
+  <button class="tab-btn" id="tabBtn2" onclick="switchTab('all')">📋 كل البوستات</button>
+</div>
+
+<!-- Queue -->
+<div class="queue-wrap" id="tabQueue">
+  <div class="queue-card">
+    <div class="queue-head">
+      <div class="queue-head-title">البوستات القادمة</div>
+      <a href="content-calendar.html" class="go-cal-btn">📅 جدوِل بوست جديد من الكاليندر</a>
+    </div>
+    <div id="queueList"></div>
+  </div>
+</div>
+
+<!-- All posts -->
+<div class="posts-wrap" id="tabAll" style="display:none">
+  <div class="posts-card">
+    <div class="posts-toolbar">
+      <select class="filter-sel" id="filterPlt" onchange="renderTable()">
+        <option value="">كل المنصات</option>
+        <option value="instagram">Instagram</option>
+        <option value="facebook">Facebook</option>
+        <option value="x">X (Twitter)</option>
+        <option value="tiktok">TikTok</option>
+        <option value="linkedin">LinkedIn</option>
+        <option value="youtube">YouTube</option>
+      </select>
+      <select class="filter-sel" id="filterStatus" onchange="renderTable()">
+        <option value="">كل الحالات</option>
+        <option value="scheduled">مجدول</option>
+        <option value="published">نُشر</option>
+        <option value="draft">مسودة</option>
+        <option value="failed">فشل</option>
+      </select>
+      <span class="posts-count" id="postsCount">0 بوست</span>
+    </div>
+    <div id="postsTableWrap"><div class="empty-state">اختر عميلاً لعرض البوستات</div></div>
+  </div>
+</div>
+
+<!-- Connect Modal -->
+<div class="modal-overlay" id="connectModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-plt-icon" id="modalPltIcon"></div>
+      <div>
+        <h3 id="modalPltName">ربط المنصة</h3>
+        <p id="modalPltSub">أدخل بيانات الحساب</p>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">اسم الصفحة / الحساب</label>
+      <input type="text" class="form-input" id="modalPageName" placeholder="مثال: شركة الجيندي الرسمية">
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">الرابط أو الهاندل (@)</label>
+      <input type="text" class="form-input" id="modalHandle" placeholder="@elgendy_official">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      <button class="btn-connect" onclick="confirmConnect()">🔗 ربط المنصة</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="sp-nav.js"></script>
+<script>
+var PLATFORMS = [
+  { id:'instagram', name:'Instagram',   icon:'📸', color:'#E1306C', bg:'linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)' },
+  { id:'facebook',  name:'Facebook',    icon:'📘', color:'#1877F2', bg:'#1877F2' },
+  { id:'x',         name:'X (Twitter)', icon:'🐦', color:'#000000', bg:'#14171A' },
+  { id:'tiktok',    name:'TikTok',      icon:'🎵', color:'#010101', bg:'linear-gradient(135deg,#010101 60%,#69C9D0)' },
+  { id:'linkedin',  name:'LinkedIn',    icon:'💼', color:'#0A66C2', bg:'#0A66C2' },
+  { id:'youtube',   name:'YouTube',     icon:'▶️', color:'#FF0000', bg:'#FF0000' },
+];
+
+var CURRENT_CLIENT = null;
+var MODAL_PLT = null;
+
+function getSavedPosts(){ try{ return JSON.parse(localStorage.getItem('sp_sched_posts')||'[]'); }catch(e){ return []; } }
+function savePosts(arr){ localStorage.setItem('sp_sched_posts', JSON.stringify(arr)); }
+function getAccounts(clientId){ try{ var all=JSON.parse(localStorage.getItem('sp_plt_accounts')||'{}'); return all[clientId]||{}; }catch(e){ return {}; } }
+function saveAccount(clientId, pltId, data){ try{ var all=JSON.parse(localStorage.getItem('sp_plt_accounts')||'{}'); if(!all[clientId])all[clientId]={}; all[clientId][pltId]=data; localStorage.setItem('sp_plt_accounts',JSON.stringify(all)); }catch(e){} }
+function removeAccount(clientId, pltId){ try{ var all=JSON.parse(localStorage.getItem('sp_plt_accounts')||'{}'); if(all[clientId])delete all[clientId][pltId]; localStorage.setItem('sp_plt_accounts',JSON.stringify(all)); }catch(e){} }
+
+function getClientName(id){ try{ var cc=JSON.parse(localStorage.getItem('sp_clients')||'[]'); var cr=cc.find(function(c){return c.id===id;}); return cr?cr.name:''; }catch(e){ return ''; } }
+
+function matchClient(p){ var n=getClientName(CURRENT_CLIENT); return p.clientId===CURRENT_CLIENT||(n&&(p.clientId===n||p.clientName===n)); }
+
+function loadClients(){
+  var sel=document.getElementById('clientSel');
+  var clients=[]; try{ clients=JSON.parse(localStorage.getItem('sp_clients')||'[]'); }catch(e){}
+  sel.innerHTML='<option value="">اختر عميل...</option>';
+  if(!clients.length){
+    sel.innerHTML+='<option value="demo">🏢 الجيندي للتجارة (تجريبي)</option>';
+  } else {
+    clients.forEach(function(c){ sel.innerHTML+='<option value="'+c.id+'">'+c.name+'</option>'; });
+  }
+}
+
+function onClientChange(){
+  CURRENT_CLIENT = document.getElementById('clientSel').value || null;
+  renderPlatforms(); renderQueue(); renderTable(); updateStats();
+}
+
+function renderPlatforms(){
+  var grid=document.getElementById('platformsGrid');
+  if(!CURRENT_CLIENT){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--sub);font-size:13px">اختر عميلاً لعرض المنصات</div>';
+    document.getElementById('connCount').textContent='اختر عميلاً أولاً';
+    return;
+  }
+  var accounts=getAccounts(CURRENT_CLIENT);
+  var cnt=Object.keys(accounts).length;
+  document.getElementById('connCount').textContent=cnt+' / '+PLATFORMS.length+' مرتبطة';
+  grid.innerHTML=PLATFORMS.map(function(p){
+    var acc=accounts[p.id]; var con=!!acc;
+    return '<div class="plt-card">'+
+      '<div class="plt-header" style="background:'+p.bg+'"><div class="plt-status '+(con?'on':'off')+'"></div>'+p.icon+'</div>'+
+      '<div class="plt-body">'+
+        '<div class="plt-name">'+p.name+'</div>'+
+        '<div class="plt-handle">'+(con?(acc.handle||acc.pageName||'—'):'غير مرتبط')+'</div>'+
+        '<span class="plt-badge '+(con?'connected':'disconnected')+'">'+(con?'✓ مرتبط':'غير مرتبط')+'</span>'+
+        '<button class="plt-btn '+(con?'disconnect':'connect')+'" onclick="'+(con?'disconnectPlt(\''+p.id+'\')':'openConnect(\''+p.id+'\')')+'">'+
+          (con?'فصل المنصة':'ربط المنصة')+'</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function renderQueue(){
+  var list=document.getElementById('queueList');
+  if(!CURRENT_CLIENT){
+    list.innerHTML='<div class="queue-empty">اختر عميلاً لعرض البوستات المجدولة<br><a href="content-calendar.html" class="go-cal-btn" style="margin-top:16px">📅 اذهب لكاليندر المحتوى</a></div>';
+    return;
+  }
+  var posts=getSavedPosts().filter(function(p){ return matchClient(p)&&(p.status==='scheduled'||p.status==='draft'); }).sort(function(a,b){ return a.scheduledAt>b.scheduledAt?1:-1; });
+  if(!posts.length){
+    list.innerHTML='<div class="queue-empty">لا توجد بوستات مجدولة لهذا العميل<br><a href="content-calendar.html" class="go-cal-btn" style="margin-top:16px">📅 جدوِل من كاليندر المحتوى</a></div>';
+    return;
+  }
+  list.innerHTML=posts.map(function(post){
+    var plt=PLATFORMS.find(function(x){ return post.platforms&&post.platforms[0]===x.id; })||PLATFORMS[0];
+    var dt=new Date(post.scheduledAt);
+    var dtStr=dt.toLocaleDateString('ar-EG',{weekday:'short',month:'short',day:'numeric'})+' — '+dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    var allPlts=(post.platforms||[]).map(function(pid){ var pp=PLATFORMS.find(function(x){return x.id===pid;}); return pp?pp.icon:''; }).join(' ');
+    return '<div class="queue-item">'+
+      '<div class="queue-plt-icon" style="background:'+plt.bg+'">'+plt.icon+'</div>'+
+      '<div class="queue-info">'+
+        '<div class="queue-caption">'+(post.calendarTitle||post.caption||'بدون عنوان')+'</div>'+
+        '<div class="queue-meta">'+
+          '<span>'+dtStr+'</span>'+
+          '<span>'+allPlts+'</span>'+
+          (post.calendarId?'<span class="cal-badge">📅 من الكاليندر</span>':'')+
+          '<span class="queue-status qs-'+post.status+'">'+(post.status==='scheduled'?'مجدول':'مسودة')+'</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="queue-actions">'+
+        (post.status==='scheduled'?'<button class="btn-sm" onclick="markPublished(\''+post.id+'\')" title="تحديد كمنشور">✅</button>':'')+
+        '<button class="btn-sm del" onclick="deletePost(\''+post.id+'\')" title="حذف">🗑</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function renderTable(){
+  var wrap=document.getElementById('postsTableWrap');
+  if(!CURRENT_CLIENT){ wrap.innerHTML='<div class="empty-state">اختر عميلاً لعرض البوستات</div>'; return; }
+  var filterPlt=document.getElementById('filterPlt').value;
+  var filterStatus=document.getElementById('filterStatus').value;
+  var posts=getSavedPosts().filter(function(p){
+    if(!matchClient(p)) return false;
+    if(filterPlt&&(!p.platforms||p.platforms.indexOf(filterPlt)===-1)) return false;
+    if(filterStatus&&p.status!==filterStatus) return false;
+    return true;
+  }).sort(function(a,b){ return a.scheduledAt<b.scheduledAt?1:-1; });
+  document.getElementById('postsCount').textContent=posts.length+' بوست';
+  if(!posts.length){ wrap.innerHTML='<div class="empty-state">لا توجد بوستات بهذه الفلاتر</div>'; return; }
+  var statusMap={scheduled:'qs-scheduled مجدول',published:'qs-published نُشر',draft:'qs-draft مسودة',failed:'qs-failed فشل'};
+  wrap.innerHTML='<table><thead><tr><th>المنصات</th><th>البوست</th><th>النوع</th><th>موعد النشر</th><th>الحالة</th><th></th></tr></thead><tbody>'+
+  posts.map(function(post){
+    var plts=(post.platforms||[]).map(function(pid){ var pp=PLATFORMS.find(function(x){return x.id===pid;}); return pp?'<div class="td-plt-icon" style="background:'+pp.bg+'">'+pp.icon+'</div>':''; }).join('');
+    var dt=new Date(post.scheduledAt);
+    var dtStr=dt.toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'})+' '+dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    var stParts=(statusMap[post.status]||'qs-draft مسودة').split(' ');
+    return '<tr>'+
+      '<td><div style="display:flex;gap:4px">'+plts+'</div></td>'+
+      '<td><div class="td-caption">'+(post.calendarTitle||post.caption||'—')+'</div>'+(post.calendarId?'<span class="cal-badge" style="margin-top:4px;display:inline-block">📅 من الكاليندر</span>':'')+'</td>'+
+      '<td style="font-size:11px;font-weight:700">'+post.type+'</td>'+
+      '<td class="td-date">'+dtStr+'</td>'+
+      '<td><span class="queue-status '+stParts[0]+'">'+stParts.slice(1).join(' ')+'</span></td>'+
+      '<td><div class="td-actions">'+
+        (post.status==='scheduled'?'<button class="btn-sm" onclick="markPublished(\''+post.id+'\')" title="منشور">✅</button>':'')+
+        '<button class="btn-sm del" onclick="deletePost(\''+post.id+'\')" title="حذف">🗑</button>'+
+      '</div></td></tr>';
+  }).join('')+'</tbody></table>';
+}
+
+function updateStats(){
+  if(!CURRENT_CLIENT){
+    ['statConnected','statScheduled','statPublished','statFailed'].forEach(function(id){ document.getElementById(id).textContent='—'; });
+    return;
+  }
+  var accounts=getAccounts(CURRENT_CLIENT);
+  var posts=getSavedPosts().filter(function(p){ return matchClient(p); });
+  var monthStart=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString();
+  document.getElementById('statConnected').textContent=Object.keys(accounts).length+' / 6';
+  document.getElementById('statScheduled').textContent=posts.filter(function(p){return p.status==='scheduled';}).length;
+  document.getElementById('statPublished').textContent=posts.filter(function(p){return p.status==='published'&&p.scheduledAt>=monthStart;}).length;
+  document.getElementById('statFailed').textContent=posts.filter(function(p){return p.status==='failed';}).length;
+}
+
+function markPublished(id){
+  var posts=getSavedPosts(); var p=posts.find(function(x){return x.id===id;});
+  if(p){ p.status='published'; savePosts(posts); renderQueue(); renderTable(); updateStats(); showToast('✅ تم تحديده كمنشور'); }
+}
+
+function deletePost(id){
+  savePosts(getSavedPosts().filter(function(p){return p.id!==id;}));
+  renderQueue(); renderTable(); updateStats(); showToast('🗑 تم الحذف');
+}
+
+function openConnect(pltId){
+  if(!CURRENT_CLIENT){ showToast('⚠️ اختر عميلاً أولاً'); return; }
+  var plt=PLATFORMS.find(function(p){return p.id===pltId;});
+  MODAL_PLT=pltId;
+  document.getElementById('modalPltIcon').style.background=plt.bg;
+  document.getElementById('modalPltIcon').textContent=plt.icon;
+  document.getElementById('modalPltName').textContent='ربط '+plt.name;
+  document.getElementById('modalPltSub').textContent='أدخل بيانات حساب '+plt.name+' للعميل';
+  document.getElementById('modalPageName').value='';
+  document.getElementById('modalHandle').value='';
+  document.getElementById('connectModal').classList.add('open');
+}
+
+function closeModal(){ document.getElementById('connectModal').classList.remove('open'); MODAL_PLT=null; }
+
+function confirmConnect(){
+  var pageName=document.getElementById('modalPageName').value.trim();
+  var handle=document.getElementById('modalHandle').value.trim();
+  if(!pageName&&!handle){ showToast('⚠️ أدخل اسم الصفحة أو الهاندل'); return; }
+  saveAccount(CURRENT_CLIENT, MODAL_PLT, {pageName:pageName, handle:handle, connectedAt:new Date().toISOString()});
+  closeModal(); renderPlatforms(); updateStats(); showToast('🔗 تم ربط المنصة بنجاح!');
+}
+
+function disconnectPlt(pltId){
+  if(!confirm('هل تريد فصل هذه المنصة؟')) return;
+  removeAccount(CURRENT_CLIENT, pltId); renderPlatforms(); updateStats(); showToast('⚡ تم فصل المنصة');
+}
+
+function switchTab(tab){
+  document.getElementById('tabQueue').style.display=tab==='queue'?'block':'none';
+  document.getElementById('tabAll').style.display=tab==='all'?'block':'none';
+  document.getElementById('tabBtn1').classList.toggle('active',tab==='queue');
+  document.getElementById('tabBtn2').classList.toggle('active',tab==='all');
+  if(tab==='all') renderTable();
+}
+
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2800); }
+
+window.SP_READY = function(sess){ loadClients(); renderQueue(); renderTable(); updateStats(); };
+</script>
+</body>
+</html>
+

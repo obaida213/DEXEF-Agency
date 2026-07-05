@@ -1,0 +1,466 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الرئيسية — DEXEF</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--dark:#1E293B;--dark2:#0F172A;--org:#F97316;--bg:#F1F5F9;--card:#fff;--brd:#E2E8F0;--sub:#64748B;--grn:#10B981;--red:#EF4444;--blu:#3B82F6;--yel:#F59E0B;--pur:#8B5CF6}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh}
+
+.hero{background:linear-gradient(135deg,var(--dark2) 0%,#1a2f50 100%);padding:26px 28px;border-bottom:1px solid rgba(255,255,255,.05)}
+.hero-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hero-greet h1{color:#fff;font-size:22px;font-weight:900;margin-bottom:4px}
+.hero-greet p{color:#64748B;font-size:13px}
+.hero-badge{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 16px}
+.hero-badge-icon{font-size:22px}
+.hero-badge-name{color:#fff;font-size:13px;font-weight:700}
+.hero-badge-lbl{color:#64748B;font-size:11px;margin-top:1px}
+
+.kpi-row{display:grid;gap:12px;padding:20px 24px 0}
+.kpi{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:14px;transition:.2s}
+.kpi:hover{box-shadow:0 4px 16px rgba(0,0,0,.07);transform:translateY(-1px)}
+.kpi-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.kpi-val{font-size:26px;font-weight:900;line-height:1}
+.kpi-lbl{font-size:11px;color:var(--sub);margin-top:3px}
+.kpi-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;margin-top:5px;display:inline-block}
+.tag-red{background:#FEF2F2;color:#DC2626}
+.tag-grn{background:#ECFDF5;color:#059669}
+.tag-org{background:#FFF7ED;color:#EA580C}
+.tag-blu{background:#EFF6FF;color:#2563EB}
+
+.alerts{padding:16px 24px 0;display:flex;flex-direction:column;gap:7px}
+.alert-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600}
+.alert-item.red{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}
+.alert-item.yel{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+.alert-item.grn{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
+.alert-item.blu{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
+.alert-link{margin-right:auto;font-size:11px;font-weight:700;text-decoration:none;padding:4px 11px;border-radius:6px;white-space:nowrap}
+.alert-item.red .alert-link{background:#FEE2E2;color:#B91C1C}
+.alert-item.yel .alert-link{background:#FEF3C7;color:#92400E}
+.alert-item.grn .alert-link{background:#D1FAE5;color:#065F46}
+.alert-item.blu .alert-link{background:#DBEAFE;color:#1D4ED8}
+
+.section{padding:20px 24px 0}
+.sec-head{font-size:13px;font-weight:800;color:var(--dark);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.sec-head a{font-size:11px;color:var(--org);text-decoration:none;font-weight:600}
+.sec-head a:hover{text-decoration:underline}
+
+.qa-grid{display:grid;gap:10px}
+.qa{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--dark);display:flex;align-items:center;gap:12px;transition:.15s}
+.qa:hover{border-color:#CBD5E1;box-shadow:0 3px 12px rgba(0,0,0,.07);transform:translateX(-2px)}
+.qa-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.qa-title{font-size:13px;font-weight:700}
+.qa-sub{font-size:11px;color:var(--sub);margin-top:2px}
+.qa-arrow{margin-right:auto;color:#CBD5E1;font-size:16px}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px 24px 0}
+
+.list-card{background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden}
+.list-card-head{padding:12px 16px;background:#F8FAFC;border-bottom:1px solid var(--brd);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.list-card-head a{font-size:11px;color:var(--org);text-decoration:none}
+.list-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--brd);font-size:12px}
+.list-item:last-child{border-bottom:none}
+.list-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.list-main{flex:1;font-weight:600}
+.list-sub{font-size:10px;color:var(--sub);margin-top:2px}
+.list-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.empty-list{padding:24px;text-align:center;color:var(--sub);font-size:12px}
+
+.footer{padding:24px;text-align:center;color:#CBD5E1;font-size:11px}
+</style>
+</head>
+<body>
+<div id="dashRoot"></div>
+<script src="sp-nav.js"></script>
+<script>
+// ── Data helpers ──────────────────────────────────────
+function getData(){
+  var cl=[],tk=[],inv=[],posts=[],sched=[],users=[];
+  try{cl   =JSON.parse(localStorage.getItem('sp_clients')   ||'[]');}catch(e){}
+  try{tk   =JSON.parse(localStorage.getItem('sp_tasks')     ||'[]');}catch(e){}
+  try{inv  =JSON.parse(localStorage.getItem('sp_invoices')  ||'[]');}catch(e){}
+  try{posts=JSON.parse(localStorage.getItem('sp_posts')     ||'[]');}catch(e){}
+  try{sched=JSON.parse(localStorage.getItem('sp_sched_posts')||'[]');}catch(e){}
+  try{users=JSON.parse(localStorage.getItem('sp_users')     ||'[]');}catch(e){}
+  var today=new Date().toISOString().split('T')[0];
+  var mo   =today.slice(0,7)+'-01';
+  return{
+    cl,tk,inv,posts,sched,users,today,mo,
+    activeClients : cl.filter(function(c){return c.status==='active';}).length,
+    openTasks     : tk.filter(function(t){return t.status!=='done';}).length,
+    overdueTasks  : tk.filter(function(t){return t.due&&t.due<today&&t.status!=='done';}).length,
+    doneTasks     : tk.filter(function(t){return t.status==='done';}).length,
+    pendingInv    : inv.filter(function(i){return i.status==='pending';}).length,
+    overdueInv    : inv.filter(function(i){return i.status==='overdue';}).length,
+    monthPosts    : posts.filter(function(p){return p.date&&p.date>=mo;}).length,
+    reviewPosts   : posts.filter(function(p){return p.status==='review';}).length,
+    approvedPosts : posts.filter(function(p){return p.status==='approved';}).length,
+    scheduledPosts: sched.filter(function(p){return p.status==='scheduled';}).length,
+    activeUsers   : users.filter(function(u){return u.active!==false;}).length,
+  };
+}
+
+// ── Build helpers ─────────────────────────────────────
+function K(icon,bg,val,lbl,tag,tagCls){
+  return'<div class="kpi">'+
+    '<div class="kpi-icon" style="background:'+bg+'">'+icon+'</div>'+
+    '<div><div class="kpi-val">'+val+'</div>'+
+    '<div class="kpi-lbl">'+lbl+'</div>'+
+    (tag?'<span class="kpi-tag '+tagCls+'">'+tag+'</span>':'')+
+    '</div></div>';
+}
+function A(href,icon,bg,title,sub){
+  return'<a href="'+href+'" class="qa">'+
+    '<div class="qa-icon" style="background:'+bg+'">'+icon+'</div>'+
+    '<div><div class="qa-title">'+title+'</div><div class="qa-sub">'+sub+'</div></div>'+
+    '<span class="qa-arrow">←</span></a>';
+}
+function AL(type,icon,msg,link,lnkTxt){
+  return'<div class="alert-item '+type+'">'+icon+' '+msg+
+    (link?'<a href="'+link+'" class="alert-link">'+lnkTxt+'</a>':'')+
+  '</div>';
+}
+function HERO(sess){
+  var r=window.SP_ROLES&&window.SP_ROLES[sess.role]||{label:sess.role,icon:'👤'};
+  return'<div class="hero"><div class="hero-inner">'+
+    '<div class="hero-badge">'+
+      '<div class="hero-badge-icon">'+r.icon+'</div>'+
+      '<div><div class="hero-badge-name">'+r.label+'</div>'+
+      '<div class="hero-badge-lbl">DEXEF</div></div>'+
+    '</div>'+
+  '</div></div>';
+}
+function QA(items,cols){
+  return'<div class="section"><div class="sec-head">الإجراءات السريعة</div>'+
+    '<div class="qa-grid" style="grid-template-columns:repeat('+cols+',1fr)">'+
+    items.map(function(it){return A(it[0],it[1],it[2],it[3],it[4]);}).join('')+
+    '</div></div>';
+}
+function KPIS(items,cols){
+  return'<div class="kpi-row" style="grid-template-columns:repeat('+cols+',1fr)">'+
+    items.map(function(it){return K(it[0],it[1],it[2],it[3],it[4]||'',it[5]||'');}).join('')+
+  '</div>';
+}
+function ALBOX(items){
+  if(!items||!items.length)return'';
+  return'<div class="alerts">'+items.join('')+'</div>';
+}
+
+// ── List components ───────────────────────────────────
+function listTasks(d,filterFn,label,link){
+  var items=(filterFn?d.tk.filter(filterFn):d.tk).slice(0,5);
+  var rows=items.length?items.map(function(t){
+    var ov=t.due&&t.due<d.today;
+    return'<div class="list-item">'+
+      '<div class="list-dot" style="background:'+(ov?'#EF4444':'#F97316')+'"></div>'+
+      '<div class="list-main">'+t.title+'<div class="list-sub">'+(t.assignee||'—')+(t.due?' · '+t.due:'')+'</div></div>'+
+      (ov?'<span class="list-tag tag-red">متأخرة</span>':'')+
+    '</div>';
+  }).join(''):'<div class="empty-list">لا توجد مهام مفتوحة ✅</div>';
+  return'<div class="section"><div class="list-card">'+
+    '<div class="list-card-head">'+label+'<a href="'+(link||'task-board.html')+'">عرض الكل</a></div>'+rows+
+  '</div></div>';
+}
+function listPosts(d,label){
+  var items=d.posts.filter(function(p){return p.status==='review'||p.status==='approved';}).slice(0,5);
+  var sColors={review:'#D97706',approved:'#059669',writing:'#2563EB',design:'#7C3AED'};
+  var sLabels={review:'مراجعة',approved:'معتمد',writing:'كتابة',design:'تصميم'};
+  var rows=items.length?items.map(function(p){
+    var c=sColors[p.status]||'#64748B';
+    return'<div class="list-item">'+
+      '<div class="list-dot" style="background:'+c+'"></div>'+
+      '<div class="list-main">'+p.title+'<div class="list-sub">'+(p.client||'—')+' · '+(p.date||'')+'</div></div>'+
+      '<span class="list-tag" style="background:'+c+'18;color:'+c+'">'+(sLabels[p.status]||p.status)+'</span>'+
+    '</div>';
+  }).join(''):'<div class="empty-list">لا يوجد محتوى يحتاج انتباه ✅</div>';
+  return'<div class="section"><div class="list-card">'+
+    '<div class="list-card-head">'+(label||'محتوى يحتاج انتباه')+'<a href="content-calendar.html">عرض الكاليندر</a></div>'+rows+
+  '</div></div>';
+}
+function listClients(d){
+  var items=d.cl.slice(0,5);
+  var rows=items.length?items.map(function(c){
+    return'<div class="list-item">'+
+      '<div class="list-dot" style="background:'+(c.status==='active'?'#10B981':'#94A3B8')+'"></div>'+
+      '<div class="list-main">'+c.name+'<div class="list-sub">'+(c.industry||'—')+'</div></div>'+
+      '<span class="list-tag '+(c.status==='active'?'tag-grn':'')+'">'+
+        (c.status==='active'?'نشط':'موقوف')+'</span>'+
+    '</div>';
+  }).join(''):'<div class="empty-list">لا يوجد عملاء بعد</div>';
+  return'<div class="section"><div class="list-card">'+
+    '<div class="list-card-head">العملاء <a href="client-database.html">عرض الكل</a></div>'+rows+
+  '</div></div>';
+}
+function listInvoices(d){
+  var items=d.inv.filter(function(i){return i.status==='pending'||i.status==='overdue';}).slice(0,5);
+  var rows=items.length?items.map(function(i){
+    var ov=i.status==='overdue';
+    return'<div class="list-item">'+
+      '<div class="list-dot" style="background:'+(ov?'#EF4444':'#F59E0B')+'"></div>'+
+      '<div class="list-main">'+(i.client||'—')+'<div class="list-sub">'+(i.amount?'EGP '+Number(i.amount).toLocaleString():'—')+(i.due?' · '+i.due:'')+'</div></div>'+
+      '<span class="list-tag '+(ov?'tag-red':'tag-org')+'">'+(ov?'متأخرة':'معلقة')+'</span>'+
+    '</div>';
+  }).join(''):'<div class="empty-list">كل الفواتير مسددة ✅</div>';
+  return'<div class="section"><div class="list-card">'+
+    '<div class="list-card-head">فواتير تحتاج متابعة <a href="payment-tracker.html">عرض الكل</a></div>'+rows+
+  '</div></div>';
+}
+function FOOT(){return'<div class="footer">DEXEF — نظام إدارة الوكالة</div>';}
+
+// ── Role Dashboards ───────────────────────────────────
+var DASH = {
+
+  // مدير عام
+  gm: function(d,sess){
+    var als=[];
+    if(d.overdueTasks>0)  als.push(AL('red','⚠️',d.overdueTasks+' مهمة متأخرة تحتاج متابعة فورية','task-board.html','عرض المهام'));
+    if(d.overdueInv>0)    als.push(AL('red','💳',d.overdueInv+' فاتورة متأخرة السداد','payment-tracker.html','عرض المدفوعات'));
+    if(d.reviewPosts>0)   als.push(AL('yel','👀',d.reviewPosts+' بوست في انتظار المراجعة والاعتماد','content-calendar.html','عرض الكاليندر'));
+    if(d.approvedPosts>0) als.push(AL('grn','📱',d.approvedPosts+' بوست معتمد جاهز للجدولة على المنصات','social-scheduler.html','فتح الجدولة'));
+    return HERO(sess)+
+      KPIS([
+        ['👥','#EFF6FF',d.activeClients,'عملاء نشطين'],
+        ['✅','#ECFDF5',d.openTasks,'مهام مفتوحة',d.overdueTasks?d.overdueTasks+' متأخرة':'','tag-red'],
+        ['📅','#F5F3FF',d.monthPosts,'بوستات هذا الشهر',d.reviewPosts?d.reviewPosts+' للمراجعة':'','tag-org'],
+        ['📱','#F0FDFF',d.scheduledPosts,'مجدولة على المنصات'],
+        ['💰','#FFF7ED',d.pendingInv+d.overdueInv,'فواتير معلقة',d.overdueInv?d.overdueInv+' متأخرة':'','tag-red'],
+      ],5)+
+      ALBOX(als)+
+      '<div class="two-col">'+
+        QA([
+          ['client-database.html','👥','#EFF6FF','إدارة العملاء','عرض وإضافة عملاء'],
+          ['content-calendar.html','📅','#F5F3FF','كاليندر المحتوى','خطة المحتوى الشهرية'],
+          ['social-scheduler.html','📱','#F0FDFF','جدولة المنصات','نشر مباشر على المنصات'],
+          ['task-board.html','✅','#ECFDF5','لوحة المهام','توزيع ومتابعة الشغل'],
+          ['payment-tracker.html','💰','#FFF7ED','المدفوعات','الفواتير والتحصيل'],
+          ['monthly-report.html','📈','#FFF5F5','التقارير','تقرير الأداء الشهري'],
+        ],1)+
+        listTasks(d,function(t){return t.status!=='done';}, 'آخر المهام المفتوحة', 'task-board.html')+
+      '</div>'+FOOT();
+  },
+
+  // مدير مبيعات
+  sales_mgr: function(d,sess){
+    var als=[];
+    if(d.overdueInv>0)  als.push(AL('red','⚠️',d.overdueInv+' فاتورة متأخرة السداد','payment-tracker.html','عرض المدفوعات'));
+    if(d.pendingInv>0)  als.push(AL('yel','💳',d.pendingInv+' فاتورة معلقة تنتظر التحصيل','payment-tracker.html','تفاصيل'));
+    if(d.overdueTasks>0)als.push(AL('red','⚠️',d.overdueTasks+' مهمة متأخرة','task-board.html','عرض المهام'));
+    return HERO(sess)+
+      KPIS([
+        ['👥','#EFF6FF',d.activeClients,'عملاء نشطين'],
+        ['💰','#FFF7ED',d.pendingInv,'فواتير معلقة',d.overdueInv?d.overdueInv+' متأخرة':'','tag-red'],
+        ['✅','#ECFDF5',d.openTasks,'مهام مفتوحة',d.overdueTasks?d.overdueTasks+' متأخرة':'','tag-red'],
+      ],3)+
+      ALBOX(als)+
+      '<div class="two-col">'+
+        QA([
+          ['client-database.html','👥','#EFF6FF','العملاء','إدارة قاعدة العملاء'],
+          ['payment-tracker.html','💰','#FFF7ED','المدفوعات','متابعة الفواتير'],
+          ['task-board.html','✅','#ECFDF5','المهام','متابعة الفريق'],
+          ['monthly-report.html','📈','#FFF5F5','التقارير','الأداء الشهري'],
+        ],1)+
+        listClients(d)+
+      '</div>'+FOOT();
+  },
+
+  // مندوب مبيعات
+  sales: function(d,sess){
+    return HERO(sess)+
+      KPIS([
+        ['👥','#EFF6FF',d.activeClients,'عملاء نشطين'],
+        ['✅','#ECFDF5',d.openTasks,'مهامي المفتوحة'],
+      ],2)+
+      QA([
+        ['client-database.html','👥','#EFF6FF','العملاء','إضافة وعرض العملاء'],
+        ['task-board.html','✅','#ECFDF5','المهام','مهامي الحالية'],
+      ],2)+FOOT();
+  },
+
+  // مدير أكونت
+  account_dir: function(d,sess){
+    var als=[];
+    if(d.reviewPosts>0)  als.push(AL('yel','👀',d.reviewPosts+' بوست في انتظار المراجعة','content-calendar.html','عرض الكاليندر'));
+    if(d.approvedPosts>0)als.push(AL('grn','📱',d.approvedPosts+' بوست معتمد — جاهز للجدولة','social-scheduler.html','جدوِل الآن'));
+    return HERO(sess)+
+      KPIS([
+        ['👥','#EFF6FF',d.activeClients,'عملاء نشطين'],
+        ['📅','#F5F3FF',d.monthPosts,'بوستات الشهر'],
+        ['👀','#FFFBEB',d.reviewPosts,'تحتاج مراجعة','','tag-org'],
+        ['✅','#ECFDF5',d.openTasks,'مهام مفتوحة',d.overdueTasks?d.overdueTasks+' متأخرة':'','tag-red'],
+      ],4)+
+      ALBOX(als)+
+      '<div class="two-col">'+
+        QA([
+          ['client-database.html','👥','#EFF6FF','العملاء','متابعة العملاء'],
+          ['content-calendar.html','📅','#F5F3FF','كاليندر المحتوى','خطة المحتوى'],
+          ['social-scheduler.html','📱','#F0FDFF','جدولة المنصات','جدولة البوستات'],
+          ['task-board.html','✅','#ECFDF5','المهام','توزيع الشغل'],
+          ['payment-tracker.html','💰','#FFF7ED','المدفوعات','عرض فقط'],
+          ['monthly-report.html','📈','#FFF5F5','التقارير','الأداء الشهري'],
+        ],1)+
+        listPosts(d,'محتوى يحتاج انتباه')+
+      '</div>'+FOOT();
+  },
+
+  // أكونت مانجر
+  account: function(d,sess){
+    var als=[];
+    if(d.reviewPosts>0)  als.push(AL('yel','👀',d.reviewPosts+' بوست في انتظار المراجعة','content-calendar.html','عرض الكاليندر'));
+    if(d.approvedPosts>0)als.push(AL('grn','📱',d.approvedPosts+' بوست معتمد — جاهز للجدولة','social-scheduler.html','جدوِل الآن'));
+    return HERO(sess)+
+      KPIS([
+        ['👥','#EFF6FF',d.activeClients,'عملائي'],
+        ['👀','#FFFBEB',d.reviewPosts,'محتوى للمراجعة','','tag-org'],
+        ['✅','#ECFDF5',d.openTasks,'مهامي'],
+      ],3)+
+      ALBOX(als)+
+      '<div class="two-col">'+
+        QA([
+          ['client-database.html','👥','#EFF6FF','العملاء','بيانات العملاء'],
+          ['content-calendar.html','📅','#F5F3FF','كاليندر المحتوى','خطة المحتوى'],
+          ['social-scheduler.html','📱','#F0FDFF','جدولة المنصات','نشر البوستات'],
+          ['task-board.html','✅','#ECFDF5','المهام','متابعة التنفيذ'],
+        ],1)+
+        listPosts(d,'محتوى يحتاج انتباه')+
+      '</div>'+FOOT();
+  },
+
+  // مدير محتوى
+  content_mgr: function(d,sess){
+    var als=[];
+    if(d.reviewPosts>0)  als.push(AL('yel','👀',d.reviewPosts+' بوست في انتظار المراجعة','content-calendar.html','عرض الكاليندر'));
+    if(d.approvedPosts>0)als.push(AL('grn','📱',d.approvedPosts+' بوست معتمد — جاهز للجدولة','social-scheduler.html','جدوِل الآن'));
+    return HERO(sess)+
+      KPIS([
+        ['📅','#F5F3FF',d.monthPosts,'بوستات الشهر'],
+        ['👀','#FFFBEB',d.reviewPosts,'في المراجعة','','tag-org'],
+        ['✅','#ECFDF5',d.approvedPosts,'معتمد للنشر','','tag-grn'],
+        ['📱','#F0FDFF',d.scheduledPosts,'مجدول على المنصات'],
+      ],4)+
+      ALBOX(als)+
+      '<div class="two-col">'+
+        QA([
+          ['content-calendar.html','📅','#F5F3FF','كاليندر المحتوى','إدارة خطة المحتوى'],
+          ['social-scheduler.html','📱','#F0FDFF','جدولة المنصات','جدولة البوستات المعتمدة'],
+          ['task-board.html','✅','#ECFDF5','المهام','متابعة فريق المحتوى'],
+        ],1)+
+        listPosts(d,'محتوى يحتاج انتباه')+
+      '</div>'+FOOT();
+  },
+
+  // فريق إبداعي (كوبي / ديزاين / فيديو)
+  creative: function(d,sess){
+    var mine=d.tk.filter(function(t){return t.assignee===sess.name&&t.status!=='done';});
+    var ov=mine.filter(function(t){return t.due&&t.due<d.today;});
+    var done=d.tk.filter(function(t){return t.assignee===sess.name&&t.status==='done';}).length;
+    var als=[];
+    if(ov.length)als.push(AL('red','⚠️','عندك '+ov.length+' مهمة متأخرة','task-board.html','عرض المهام'));
+    return HERO(sess)+
+      KPIS([
+        ['📋','#EFF6FF',mine.length,'مهامي المفتوحة',ov.length?ov.length+' متأخرة':'','tag-red'],
+        ['✅','#ECFDF5',done,'أنهيتها هذا الشهر','','tag-grn'],
+        ['📅','#F5F3FF',d.monthPosts,'بوستات الشهر'],
+      ],3)+
+      ALBOX(als)+
+      QA([
+        ['task-board.html','✅','#ECFDF5','مهامي','متابعة وإنهاء مهامي'],
+        ['content-calendar.html','📅','#F5F3FF','كاليندر المحتوى','عرض جدول البوستات'],
+      ],2)+
+      listTasks(d,function(t){return t.assignee===sess.name&&t.status!=='done';},'مهامي','task-board.html')+FOOT();
+  },
+
+  // ناشر
+  publish: function(d,sess){
+    var als=[];
+    if(d.approvedPosts>0)als.push(AL('grn','✅',d.approvedPosts+' بوست معتمد جاهز للجدولة','social-scheduler.html','فتح الجدولة'));
+    return HERO(sess)+
+      KPIS([
+        ['✅','#ECFDF5',d.approvedPosts,'جاهز للنشر','','tag-grn'],
+        ['📱','#F0FDFF',d.scheduledPosts,'مجدول على المنصات'],
+        ['📅','#F5F3FF',d.monthPosts,'بوستات الشهر'],
+      ],3)+
+      ALBOX(als)+
+      QA([
+        ['social-scheduler.html','📱','#F0FDFF','جدولة المنصات','نشر المحتوى المعتمد'],
+        ['content-calendar.html','📅','#F5F3FF','كاليندر المحتوى','عرض ما تم اعتماده'],
+      ],2)+FOOT();
+  },
+
+  // إعلانات (مدير / متخصص)
+  ads: function(d,sess){
+    var mine=d.tk.filter(function(t){return t.assignee===sess.name&&t.status!=='done';});
+    return HERO(sess)+
+      KPIS([
+        ['📋','#FFF5F5',mine.length,'مهامي'],
+        ['📈','#ECFDF5',d.monthPosts,'بوستات الشهر'],
+        ['⚠️','#FFF7ED',d.overdueTasks,'مهام متأخرة للفريق','','tag-red'],
+      ],3)+
+      QA([
+        ['task-board.html','✅','#ECFDF5','المهام','مهام الإعلانات'],
+        ['monthly-report.html','📈','#FFF5F5','التقارير','نتائج الحملات'],
+      ],2)+
+      listTasks(d,function(t){return t.assignee===sess.name&&t.status!=='done';},'مهامي','task-board.html')+FOOT();
+  },
+
+  // محاسب
+  finance: function(d,sess){
+    var totalPending=d.inv.filter(function(i){return i.status==='pending';}).reduce(function(s,i){return s+(+i.amount||0);},0);
+    var totalOverdue=d.inv.filter(function(i){return i.status==='overdue';}).reduce(function(s,i){return s+(+i.amount||0);},0);
+    var als=[];
+    if(d.overdueInv>0)als.push(AL('red','⚠️',d.overdueInv+' فاتورة متأخرة السداد','payment-tracker.html','عرض المدفوعات'));
+    if(d.pendingInv>0)als.push(AL('yel','💳',d.pendingInv+' فاتورة معلقة تنتظر التحصيل','payment-tracker.html','تفاصيل'));
+    return HERO(sess)+
+      KPIS([
+        ['💳','#FFF7ED',d.pendingInv,'فواتير معلقة',totalPending?'EGP '+totalPending.toLocaleString():'','tag-org'],
+        ['⚠️','#FEF2F2',d.overdueInv,'فواتير متأخرة',totalOverdue?'EGP '+totalOverdue.toLocaleString():'','tag-red'],
+        ['👥','#EFF6FF',d.activeClients,'عملاء نشطين'],
+      ],3)+
+      ALBOX(als)+
+      QA([
+        ['payment-tracker.html','💰','#FFF7ED','المدفوعات','إدارة الفواتير والتحصيل'],
+        ['monthly-report.html','📈','#FFF5F5','التقارير','التقرير المالي الشهري'],
+      ],2)+
+      listInvoices(d)+FOOT();
+  },
+
+  // HR
+  hr: function(d,sess){
+    return HERO(sess)+
+      KPIS([
+        ['👥','#EFF6FF',d.activeUsers,'أعضاء الفريق'],
+        ['✅','#ECFDF5',d.openTasks,'مهام مفتوحة للفريق',d.overdueTasks?d.overdueTasks+' متأخرة':'','tag-red'],
+      ],2)+
+      QA([
+        ['users.html','⚙️','#F5F3FF','إدارة المستخدمين','الفريق والصلاحيات'],
+        ['task-board.html','✅','#ECFDF5','المهام','متابعة توزيع الشغل'],
+      ],2)+
+      listTasks(d,function(t){return t.status!=='done'&&t.overdueTasks;},'مهام الفريق المتأخرة','task-board.html')+FOOT();
+  },
+};
+
+// ── SP_READY ──────────────────────────────────────────
+window.SP_READY = function(sess){
+  var d = getData();
+  var r = sess.role;
+  var html = '';
+  if      (r==='gm')                                      html=DASH.gm(d,sess);
+  else if (r==='sales_mgr')                               html=DASH.sales_mgr(d,sess);
+  else if (r==='sales')                                   html=DASH.sales(d,sess);
+  else if (r==='account_dir')                             html=DASH.account_dir(d,sess);
+  else if (r==='account')                                 html=DASH.account(d,sess);
+  else if (r==='content_mgr')                             html=DASH.content_mgr(d,sess);
+  else if (r==='copy'||r==='design'||r==='video')         html=DASH.creative(d,sess);
+  else if (r==='publish')                                 html=DASH.publish(d,sess);
+  else if (r==='ads_mgr'||r==='paidads')                  html=DASH.ads(d,sess);
+  else if (r==='finance')                                 html=DASH.finance(d,sess);
+  else if (r==='hr')                                      html=DASH.hr(d,sess);
+  else                                                    html=DASH.gm(d,sess);
+  document.getElementById('dashRoot').innerHTML = html;
+};
+</script>
+</body>
+</html>
+

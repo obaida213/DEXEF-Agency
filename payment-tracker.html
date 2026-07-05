@@ -1,0 +1,713 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متابعة المدفوعات — DEXEF</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --dark:#1E293B;--dark2:#0F172A;--org:#F97316;--org2:#EA6C0A;
+  --wht:#FFFFFF;--bg:#F1F5F9;--card:#FFFFFF;
+  --txt:#1E293B;--sub:#64748B;--brd:#E2E8F0;
+  --grn:#10B981;--red:#EF4444;--yel:#F59E0B;--blu:#3B82F6;
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* ── Topbar ── */
+.topbar{background:var(--dark2);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200;border-bottom:3px solid var(--org)}
+.logo{color:var(--wht);font-size:17px;font-weight:800}.logo span{color:var(--org)}
+.nav{display:flex;gap:4px}
+.nav a{color:#94A3B8;text-decoration:none;font-size:13px;padding:6px 11px;border-radius:6px;transition:.2s}
+.nav a:hover{color:var(--wht);background:rgba(255,255,255,.08)}
+.nav a.active{color:var(--wht);background:var(--org)}
+
+/* ── Page header ── */
+.ph{background:var(--dark);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ph h1{color:var(--wht);font-size:20px;font-weight:700}
+.ph p{color:#94A3B8;font-size:13px;margin-top:2px}
+.btn-add{background:var(--org);color:var(--wht);border:none;padding:9px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.2s}
+.btn-add:hover{background:var(--org2)}
+
+/* ── Stats ── */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:18px 24px}
+.sc{background:var(--card);border-radius:12px;padding:16px 18px;border:1px solid var(--brd);display:flex;align-items:center;gap:14px}
+.sc-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sc-num{font-size:22px;font-weight:800;line-height:1}
+.sc-lbl{font-size:11px;color:var(--sub);margin-top:3px}
+
+/* ── Overdue alert bar ── */
+.overdue-bar{margin:0 24px 4px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px;color:#B91C1C;font-weight:600}
+
+/* ── Controls ── */
+.controls{padding:8px 24px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-wrap{position:relative;min-width:200px}
+.search-wrap input{width:100%;padding:8px 14px 8px 36px;border:1px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;background:var(--card);outline:none;transition:.2s}
+.search-wrap input:focus{border-color:var(--org);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.search-wrap::before{content:"🔍";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px}
+.fsel{padding:8px 12px;border:1px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;background:var(--card);color:var(--txt);cursor:pointer;outline:none}
+.fsel:focus{border-color:var(--org)}
+.spacer{flex:1}
+
+/* ── Table ── */
+.tbl-wrap{padding:0 24px 28px}
+.tbl-card{background:var(--card);border-radius:14px;border:1px solid var(--brd);overflow:hidden}
+.tbl-head{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--brd)}
+.tbl-head h3{font-size:14px;font-weight:700}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{background:#F8FAFC;color:var(--sub);padding:11px 16px;font-size:11px;font-weight:700;text-align:right;border-bottom:1px solid var(--brd);white-space:nowrap;letter-spacing:.3px}
+.tbl td{padding:14px 16px;font-size:13px;border-bottom:1px solid var(--brd);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#FAFBFC}
+.tbl tr.row-overdue td{background:#FFFBFB}
+.tbl tr.row-overdue:hover td{background:#FEF2F2}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.b-paid    {background:#ECFDF5;color:#059669}
+.b-pending {background:#FFFBEB;color:#D97706}
+.b-overdue {background:#FEF2F2;color:#DC2626}
+.b-partial {background:#EFF6FF;color:#2563EB}
+
+/* ── Method badge ── */
+.method{font-size:11px;padding:2px 8px;border-radius:10px;background:#F1F5F9;color:#475569;font-weight:600}
+
+/* ── Amount styles ── */
+.amount{font-size:15px;font-weight:800;color:var(--dark)}
+.amount.paid{color:#059669}
+.amount.over{color:#DC2626}
+.remaining{font-size:11px;color:var(--sub);margin-top:2px}
+
+/* ── Actions ── */
+.acts{display:flex;gap:5px;justify-content:center}
+.ai{width:30px;height:30px;border:none;border-radius:7px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.ai-pay {background:#ECFDF5;color:#059669}.ai-pay:hover{background:var(--grn);color:var(--wht)}
+.ai-e   {background:#EFF6FF;color:var(--blu)}.ai-e:hover{background:var(--blu);color:var(--wht)}
+.ai-d   {background:#FEF2F2;color:var(--red)}.ai-d:hover{background:var(--red);color:var(--wht)}
+
+/* ── Client summary cards ── */
+.client-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:0 24px 20px}
+.cs-card{background:var(--card);border-radius:12px;border:1px solid var(--brd);padding:16px;transition:.2s}
+.cs-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.cs-card.has-overdue{border-right:3px solid var(--red)}
+.cs-name{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.cs-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid #F1F5F9}
+.cs-row:last-child{border-bottom:none}
+.cs-row span:first-child{color:var(--sub)}
+.cs-row span:last-child{font-weight:700}
+.cs-total{font-size:16px;font-weight:800;color:var(--org)}
+.cs-pending{color:var(--red)}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:2px;background:var(--bg);border:1px solid var(--brd);border-radius:10px;padding:3px;width:fit-content;margin:0 24px 14px}
+.tab{padding:7px 18px;border:none;border-radius:7px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;background:transparent;color:var(--sub);transition:.15s}
+.tab.on{background:var(--card);color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* ── Modal ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:16px;width:620px;max-width:95vw;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.mh{background:var(--dark);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0;position:sticky;top:0}
+.mh h2{color:var(--wht);font-size:15px;font-weight:700}
+.mc{width:30px;height:30px;background:rgba(255,255,255,.12);border:none;color:var(--wht);border-radius:7px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
+.mb{padding:22px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fi{display:flex;flex-direction:column;gap:5px}
+.fi.full{grid-column:1/-1}
+.fi label{font-size:12px;font-weight:700;color:var(--txt)}.fi label span{color:var(--red)}
+.fi input,.fi select,.fi textarea{padding:9px 12px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--txt);background:var(--bg);outline:none;transition:.2s}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-color:var(--org);background:var(--wht);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.fi textarea{resize:vertical;min-height:70px}
+.slbl{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.5px;padding-top:4px;border-top:1px solid var(--brd)}
+.mf{padding:0 22px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mf-r{display:flex;gap:10px}
+.btn-c{background:var(--bg);color:var(--sub);border:1px solid var(--brd);padding:9px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;cursor:pointer;font-weight:600}
+.btn-s{background:var(--org);color:var(--wht);border:none;padding:9px 22px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.btn-s:hover{background:var(--org2)}
+.btn-pay{background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;padding:9px 16px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.btn-pay:hover{background:var(--grn);color:var(--wht);border-color:var(--grn)}
+
+/* Quick-pay modal */
+.qp-modal{background:var(--card);border-radius:16px;width:420px;max-width:95vw;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+
+/* alert */
+.alert{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--grn);color:var(--wht);padding:11px 22px;border-radius:10px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.alert.show{opacity:1}.alert.err{background:var(--red)}
+
+/* empty */
+.empty{text-align:center;padding:48px;color:var(--sub)}
+.empty-ic{font-size:44px;margin-bottom:10px}
+.empty h3{font-size:15px;color:var(--txt);margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <a href="index.html" class="logo" style="text-decoration:none">🚀 <span>DEXEF</span> Agency</a>
+  <nav class="nav">
+    <a href="gm-dashboard.html">🏠 الرئيسية</a>
+    <a href="client-database.html">👥 العملاء</a>
+    <a href="content-calendar.html">📅 المحتوى</a>
+    <a href="task-board.html">✅ المهام</a>
+    <a href="payment-tracker.html" class="active">💰 المدفوعات</a>
+    <a href="monthly-report.html">📊 التقارير</a>
+  </nav>
+</div>
+
+<!-- Page header -->
+<div class="ph">
+  <div>
+    <h1>💰 متابعة المدفوعات</h1>
+    <p>فواتير العملاء الشهرية — حالة السداد والمتأخرات</p>
+  </div>
+  <button class="btn-add" onclick="openAdd()">+ فاتورة جديدة</button>
+</div>
+
+<!-- Stats -->
+<div class="stats" id="stats"></div>
+
+<!-- Overdue alert -->
+<div id="overdueBar" style="display:none" class="overdue-bar">
+  ⚠️ <span id="overdueMsg"></span>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab on" id="tAll"     onclick="setTab('all')">كل الفواتير</button>
+  <button class="tab"    id="tPending" onclick="setTab('pending')">⏳ معلقة</button>
+  <button class="tab"    id="tOverdue" onclick="setTab('overdue')">❗ متأخرة</button>
+  <button class="tab"    id="tSummary" onclick="setTab('summary')">📊 ملخص العملاء</button>
+</div>
+
+<!-- Controls (hidden in summary tab) -->
+<div id="ctrlBar" class="controls">
+  <div class="search-wrap">
+    <input type="text" id="srch" placeholder="ابحث باسم العميل..." oninput="render()">
+  </div>
+  <select class="fsel" id="fClient" onchange="render()"><option value="">كل العملاء</option></select>
+  <select class="fsel" id="fMonth" onchange="render()">
+    <option value="">كل الشهور</option>
+  </select>
+  <select class="fsel" id="fMethod" onchange="render()">
+    <option value="">كل طرق الدفع</option>
+    <option value="cash">نقدي</option>
+    <option value="transfer">تحويل بنكي</option>
+    <option value="vodafone">فودافون كاش</option>
+    <option value="instapay">إنستاباي</option>
+    <option value="check">شيك</option>
+  </select>
+  <div class="spacer"></div>
+  <button class="btn-add" style="background:var(--dark);font-size:12px;padding:8px 14px" onclick="genMonthlyInvoices()">⚡ توليد فواتير الشهر</button>
+</div>
+
+<!-- Table view -->
+<div id="tblView" class="tbl-wrap">
+  <div class="tbl-card">
+    <div class="tbl-head">
+      <h3 id="tblTitle">كل الفواتير</h3>
+      <span id="tblCount" style="font-size:12px;color:var(--sub)"></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr>
+          <th>#</th>
+          <th>العميل</th>
+          <th>الشهر</th>
+          <th>قيمة الفاتورة</th>
+          <th>المدفوع</th>
+          <th>المتبقي</th>
+          <th>تاريخ الإصدار</th>
+          <th>تاريخ الاستحقاق</th>
+          <th>تاريخ السداد</th>
+          <th>طريقة الدفع</th>
+          <th>الحالة</th>
+          <th>إجراءات</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Summary view -->
+<div id="summaryView" class="client-summary" style="display:none"></div>
+
+<!-- Add/Edit Modal -->
+<div class="overlay" id="ov" onclick="closeBg(event,'ov')">
+  <div class="modal">
+    <div class="mh">
+      <h2 id="mtitle">فاتورة جديدة</h2>
+      <button class="mc" onclick="closeModal('ov')">✕</button>
+    </div>
+    <div class="mb">
+      <div class="fg">
+        <span class="slbl">بيانات الفاتورة</span>
+        <div class="fi">
+          <label>العميل <span>*</span></label>
+          <select id="fCli"></select>
+        </div>
+        <div class="fi">
+          <label>الشهر المحاسبي <span>*</span></label>
+          <input type="month" id="fMon">
+        </div>
+        <div class="fi">
+          <label>قيمة الفاتورة (ج) <span>*</span></label>
+          <input type="number" id="fAmt" placeholder="مثال: 5000" oninput="updateRemain()">
+        </div>
+        <div class="fi">
+          <label>المبلغ المدفوع (ج)</label>
+          <input type="number" id="fPaid" placeholder="0" oninput="updateRemain()">
+        </div>
+        <div class="fi full" id="remainRow" style="display:none">
+          <div style="background:#FEF2F2;border-radius:8px;padding:10px 14px;font-size:13px;color:#B91C1C;font-weight:600">
+            المتبقي: <span id="remainAmt">0</span> جنيه
+          </div>
+        </div>
+
+        <span class="slbl">التواريخ</span>
+        <div class="fi">
+          <label>تاريخ الإصدار <span>*</span></label>
+          <input type="date" id="fIssue">
+        </div>
+        <div class="fi">
+          <label>تاريخ الاستحقاق <span>*</span></label>
+          <input type="date" id="fDue">
+        </div>
+        <div class="fi">
+          <label>تاريخ السداد الفعلي</label>
+          <input type="date" id="fPayDate">
+        </div>
+        <div class="fi">
+          <label>طريقة الدفع</label>
+          <select id="fMethod2">
+            <option value="">— اختر —</option>
+            <option value="cash">💵 نقدي</option>
+            <option value="transfer">🏦 تحويل بنكي</option>
+            <option value="vodafone">📱 فودافون كاش</option>
+            <option value="instapay">⚡ إنستاباي</option>
+            <option value="check">📋 شيك</option>
+          </select>
+        </div>
+        <div class="fi">
+          <label>الحالة <span>*</span></label>
+          <select id="fStat">
+            <option value="pending">⏳ معلقة</option>
+            <option value="partial">💛 مدفوعة جزئياً</option>
+            <option value="paid">✅ مدفوعة</option>
+            <option value="overdue">❗ متأخرة</option>
+          </select>
+        </div>
+        <div class="fi full">
+          <label>ملاحظات</label>
+          <textarea id="fNotes" placeholder="أي ملاحظات خاصة بهذه الفاتورة..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn-pay" id="btnPay" onclick="quickPay()">✅ تأشير كمدفوعة</button>
+      <div class="mf-r">
+        <button class="btn-c" onclick="closeModal('ov')">إلغاء</button>
+        <button class="btn-s" onclick="saveInvoice()">💾 حفظ الفاتورة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Pay Modal -->
+<div class="overlay" id="qpOv" onclick="closeBg(event,'qpOv')">
+  <div class="qp-modal">
+    <div class="mh" style="border-radius:16px 16px 0 0">
+      <h2>✅ تسجيل سداد</h2>
+      <button class="mc" onclick="closeModal('qpOv')">✕</button>
+    </div>
+    <div class="mb">
+      <div class="fg" style="grid-template-columns:1fr">
+        <div class="fi">
+          <label>تاريخ السداد <span>*</span></label>
+          <input type="date" id="qpDate">
+        </div>
+        <div class="fi">
+          <label>طريقة الدفع <span>*</span></label>
+          <select id="qpMethod">
+            <option value="cash">💵 نقدي</option>
+            <option value="transfer">🏦 تحويل بنكي</option>
+            <option value="vodafone">📱 فودافون كاش</option>
+            <option value="instapay">⚡ إنستاباي</option>
+            <option value="check">📋 شيك</option>
+          </select>
+        </div>
+        <div class="fi">
+          <label>ملاحظة</label>
+          <input type="text" id="qpNote" placeholder="اختياري...">
+        </div>
+      </div>
+    </div>
+    <div class="mf">
+      <div></div>
+      <div class="mf-r">
+        <button class="btn-c" onclick="closeModal('qpOv')">إلغاء</button>
+        <button class="btn-s" onclick="confirmPay()">✅ تأكيد السداد</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="alert" id="alert"></div>
+
+<script>
+const KEY='sp_invoices', CKEY='sp_clients';
+let invoices=JSON.parse(localStorage.getItem(KEY)||'[]');
+let clients=JSON.parse(localStorage.getItem(CKEY)||'[]');
+let editId=null, payId=null, curTab='all';
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5)}
+function save(){localStorage.setItem(KEY,JSON.stringify(invoices))}
+
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const METHOD_LBL={cash:'نقدي 💵',transfer:'تحويل بنكي 🏦',vodafone:'فودافون كاش 📱',instapay:'إنستاباي ⚡',check:'شيك 📋'};
+
+function monLbl(m){ if(!m) return '—'; const [y,mn]=m.split('-'); return `${MONTHS[+mn-1]} ${y}`; }
+function fmt(d){ if(!d) return '—'; return new Date(d).toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'}); }
+
+// ── Seed sample invoices ──────────────────────
+if(!invoices.length && clients.length){
+  const today=new Date();
+  const y=today.getFullYear(), m=today.getMonth()+1;
+  const pm=m===1?12:m-1, py=m===1?y-1:y;
+  const monFmt=(yr,mo)=>`${yr}-${String(mo).padStart(2,'0')}`;
+  const dateFmt=(yr,mo,dy)=>`${yr}-${String(mo).padStart(2,'0')}-${String(dy).padStart(2,'0')}`;
+  clients.forEach((c,i)=>{
+    // last month invoice - most paid
+    invoices.push({id:uid(),client:c.name,mon:monFmt(py,pm),amount:+c.value||5000,paid:+c.value||5000,
+      issue:dateFmt(py,pm,25),due:dateFmt(py,pm,28),payDate:dateFmt(py,pm,27+(i%3)),
+      method:['cash','transfer','vodafone','instapay'][i%4],status:'paid',notes:''});
+    // this month invoice
+    const status=i===2?'overdue':i===3?'partial':'pending';
+    const paidAmt=status==='partial'?Math.round((+c.value||5000)*0.5):status==='paid'?(+c.value||5000):0;
+    invoices.push({id:uid(),client:c.name,mon:monFmt(y,m),amount:+c.value||5000,paid:paidAmt,
+      issue:dateFmt(y,m,1),due:dateFmt(y,m,5),payDate:status==='paid'?dateFmt(y,m,4):'',
+      method:status==='paid'?'transfer':'',status,notes:status==='overdue'?'تأخر السداد رغم التنبيه':'',});
+  });
+  save();
+}
+
+// ── Helpers ───────────────────────────────────
+function dueStatus(inv){
+  if(inv.status==='paid') return null;
+  if(!inv.due) return null;
+  const today=new Date(); today.setHours(0,0,0,0);
+  const d=new Date(inv.due);
+  if(d<today) return 'overdue';
+  const diff=Math.round((d-today)/(1000*60*60*24));
+  if(diff<=3) return 'soon';
+  return null;
+}
+
+function calcStatus(inv){
+  const p=+(inv.paid||0), a=+(inv.amount||0);
+  if(p>=a && a>0) return 'paid';
+  if(p>0 && p<a)  return 'partial';
+  return inv.status;
+}
+
+// ── Populate filters ──────────────────────────
+function populateFilters(){
+  const names=[...new Set(clients.map(c=>c.name))];
+  const mons=[...new Set(invoices.map(i=>i.mon).filter(Boolean))].sort().reverse();
+  const fc=document.getElementById('fClient'), fm=document.getElementById('fMonth');
+  const fCli=document.getElementById('fCli');
+  const cv=fc.value, mv=fm.value;
+  fc.innerHTML='<option value="">كل العملاء</option>'+names.map(n=>`<option value="${n}" ${cv===n?'selected':''}>${n}</option>`).join('');
+  fm.innerHTML='<option value="">كل الشهور</option>'+mons.map(m=>`<option value="${m}" ${mv===m?'selected':''}>${monLbl(m)}</option>`).join('');
+  fCli.innerHTML='<option value="">— اختر العميل —</option>'+names.map(n=>`<option value="${n}">${n}</option>`).join('');
+}
+
+// ── Stats ─────────────────────────────────────
+function renderStats(){
+  const total=invoices.reduce((s,i)=>s+(+i.amount||0),0);
+  const collected=invoices.reduce((s,i)=>s+(+i.paid||0),0);
+  const pending=invoices.filter(i=>['pending','partial'].includes(i.status)).reduce((s,i)=>s+(+i.amount||0)-(+i.paid||0),0);
+  const overdue=invoices.filter(i=>i.status==='overdue').reduce((s,i)=>s+(+i.amount||0)-(+i.paid||0),0);
+  const overdueCount=invoices.filter(i=>i.status==='overdue').length;
+
+  // overdue bar
+  const ob=document.getElementById('overdueBar');
+  if(overdueCount>0){
+    ob.style.display='flex';
+    document.getElementById('overdueMsg').textContent=`${overdueCount} فاتورة متأخرة بإجمالي ${overdue.toLocaleString('ar-EG')} جنيه — يرجى المتابعة الفورية`;
+  } else { ob.style.display='none'; }
+
+  document.getElementById('stats').innerHTML=`
+    <div class="sc"><div class="sc-icon" style="background:#EFF6FF">📋</div>
+      <div><div class="sc-num">${invoices.length}</div><div class="sc-lbl">إجمالي الفواتير</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#F0F9FF">💰</div>
+      <div><div class="sc-num" style="font-size:16px;color:#0369A1">${total.toLocaleString('ar-EG')}</div><div class="sc-lbl">إجمالي الفواتير (ج)</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#ECFDF5">✅</div>
+      <div><div class="sc-num" style="font-size:16px;color:#059669">${collected.toLocaleString('ar-EG')}</div><div class="sc-lbl">المحصّل (ج)</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#FFFBEB">⏳</div>
+      <div><div class="sc-num" style="font-size:16px;color:#D97706">${pending.toLocaleString('ar-EG')}</div><div class="sc-lbl">معلق التحصيل (ج)</div></div></div>
+    <div class="sc"><div class="sc-icon" style="background:#FEF2F2">❗</div>
+      <div><div class="sc-num" style="font-size:16px;color:#DC2626">${overdue.toLocaleString('ar-EG')}</div><div class="sc-lbl">متأخر (ج)</div></div></div>
+  `;
+}
+
+// ── Table render ──────────────────────────────
+function renderTable(data){
+  const statBadge={
+    paid:    '<span class="badge b-paid">✅ مدفوعة</span>',
+    pending: '<span class="badge b-pending">⏳ معلقة</span>',
+    overdue: '<span class="badge b-overdue">❗ متأخرة</span>',
+    partial: '<span class="badge b-partial">💛 جزئية</span>',
+  };
+  document.getElementById('tblCount').textContent=`${data.length} فاتورة`;
+  document.getElementById('tbody').innerHTML = !data.length
+    ? `<tr><td colspan="12"><div class="empty"><div class="empty-ic">📭</div><h3>لا توجد فواتير</h3></div></td></tr>`
+    : data.map((inv,i)=>{
+        const remaining=(+inv.amount||0)-(+inv.paid||0);
+        const ds=dueStatus(inv);
+        const rowCls=ds==='overdue'||inv.status==='overdue'?'row-overdue':'';
+        return `<tr class="${rowCls}">
+          <td style="color:var(--sub);font-size:12px">${i+1}</td>
+          <td style="font-weight:700">${inv.client||'—'}</td>
+          <td style="font-size:12px;color:var(--sub)">${monLbl(inv.mon)}</td>
+          <td><div class="amount">${(+inv.amount||0).toLocaleString('ar-EG')} ج</div></td>
+          <td><div class="amount paid">${(+inv.paid||0).toLocaleString('ar-EG')} ج</div></td>
+          <td>${remaining>0?`<div class="amount over">${remaining.toLocaleString('ar-EG')} ج</div>`:'<span style="color:var(--grn);font-size:13px;font-weight:700">✓ 0</span>'}</td>
+          <td style="font-size:12px;color:var(--sub)">${fmt(inv.issue)}</td>
+          <td style="font-size:12px;${ds==='overdue'?'color:#DC2626;font-weight:700':'color:var(--sub)'}">${fmt(inv.due)}</td>
+          <td style="font-size:12px;color:var(--grn)">${inv.payDate?fmt(inv.payDate):'—'}</td>
+          <td>${inv.method?`<span class="method">${METHOD_LBL[inv.method]||inv.method}</span>`:'—'}</td>
+          <td>${statBadge[inv.status]||inv.status}</td>
+          <td>
+            <div class="acts">
+              ${inv.status!=='paid'?`<button class="ai ai-pay" title="تسجيل سداد" onclick="openQuickPay('${inv.id}')">✅</button>`:''}
+              ${(window.SP_CAN&&window.SP_CAN('edit')&&!window.SP_VIEW_ONLY('payment-tracker'))?`<button class="ai ai-e" onclick="openEdit('${inv.id}')">✏️</button>`:''}
+              ${(window.SP_CAN&&window.SP_CAN('delete')&&!window.SP_VIEW_ONLY('payment-tracker'))?`<button class="ai ai-d" onclick="delInv('${inv.id}','${inv.client}')">🗑</button>`:''}
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+}
+
+// ── Summary render ────────────────────────────
+function renderSummary(){
+  const byClient={};
+  invoices.forEach(inv=>{
+    if(!byClient[inv.client]) byClient[inv.client]={total:0,paid:0,pending:0,overdue:0,count:0};
+    const b=byClient[inv.client];
+    b.total+=(+inv.amount||0); b.paid+=(+inv.paid||0); b.count++;
+    if(inv.status==='overdue') b.overdue+=(+inv.amount||0)-(+inv.paid||0);
+    else if(['pending','partial'].includes(inv.status)) b.pending+=(+inv.amount||0)-(+inv.paid||0);
+  });
+  document.getElementById('summaryView').innerHTML=Object.keys(byClient).map(name=>{
+    const b=byClient[name];
+    const hasOver=b.overdue>0;
+    return `<div class="cs-card ${hasOver?'has-overdue':''}">
+      <div class="cs-name">
+        <span>👤 ${name}</span>
+        <span class="cs-total">${b.total.toLocaleString('ar-EG')} ج</span>
+      </div>
+      <div class="cs-row"><span>إجمالي الفواتير</span><span>${b.count} فاتورة</span></div>
+      <div class="cs-row"><span>المحصّل</span><span style="color:var(--grn)">${b.paid.toLocaleString('ar-EG')} ج</span></div>
+      <div class="cs-row"><span>معلق</span><span style="color:var(--yel)">${b.pending.toLocaleString('ar-EG')} ج</span></div>
+      <div class="cs-row"><span>متأخر</span><span class="${hasOver?'cs-pending':''}">${b.overdue.toLocaleString('ar-EG')} ج</span></div>
+    </div>`;
+  }).join('')||'<div class="empty"><div class="empty-ic">📊</div><h3>لا توجد بيانات</h3></div>';
+}
+
+// ── Tabs & render ─────────────────────────────
+function setTab(t){
+  curTab=t;
+  ['all','pending','overdue','summary'].forEach(id=>{
+    document.getElementById('t'+id.charAt(0).toUpperCase()+id.slice(1)).classList.toggle('on',id===t);
+  });
+  const isSummary=t==='summary';
+  document.getElementById('ctrlBar').style.display=isSummary?'none':'flex';
+  document.getElementById('tblView').style.display=isSummary?'none':'block';
+  document.getElementById('summaryView').style.display=isSummary?'grid':'none';
+  render();
+}
+
+function getFiltered(){
+  const q=document.getElementById('srch').value.toLowerCase();
+  const fc=document.getElementById('fClient').value;
+  const fm=document.getElementById('fMonth').value;
+  const fme=document.getElementById('fMethod').value;
+  return invoices.filter(inv=>{
+    if(q && !inv.client.toLowerCase().includes(q)) return false;
+    if(fc && inv.client!==fc) return false;
+    if(fm && inv.mon!==fm) return false;
+    if(fme && inv.method!==fme) return false;
+    if(curTab==='pending' && !['pending','partial'].includes(inv.status)) return false;
+    if(curTab==='overdue' && inv.status!=='overdue') return false;
+    return true;
+  });
+}
+
+function render(){
+  renderStats(); populateFilters();
+  if(curTab==='summary'){ renderSummary(); return; }
+  const data=getFiltered().sort((a,b)=>new Date(b.issue||0)-new Date(a.issue||0));
+  const titles={all:'كل الفواتير',pending:'الفواتير المعلقة',overdue:'الفواتير المتأخرة'};
+  document.getElementById('tblTitle').textContent=titles[curTab]||'الفواتير';
+  renderTable(data);
+}
+
+// ── Generate monthly invoices ──────────────────
+function genMonthlyInvoices(){
+  if(!clients.length){showAlert('لا يوجد عملاء في قاعدة البيانات','err');return}
+  const today=new Date();
+  const y=today.getFullYear(), m=today.getMonth()+1;
+  const mon=`${y}-${String(m).padStart(2,'0')}`;
+  const exists=invoices.filter(i=>i.mon===mon).map(i=>i.client);
+  const toCreate=clients.filter(c=>c.status==='active'&&!exists.includes(c.name));
+  if(!toCreate.length){showAlert('فواتير هذا الشهر موجودة بالفعل لكل العملاء النشطين');return}
+  const due=new Date(y,m-1,5).toISOString().split('T')[0];
+  const issue=today.toISOString().split('T')[0];
+  toCreate.forEach(c=>{
+    invoices.unshift({id:uid(),client:c.name,mon,amount:+c.value||0,paid:0,
+      issue,due,payDate:'',method:'',status:'pending',notes:''});
+  });
+  save(); render();
+  showAlert(`✅ تم إنشاء ${toCreate.length} فاتورة للشهر الحالي`);
+}
+
+// ── Add / Edit ─────────────────────────────────
+function openAdd(){
+  editId=null;
+  document.getElementById('mtitle').textContent='فاتورة جديدة';
+  document.getElementById('btnPay').style.display='none';
+  ['fAmt','fPaid','fNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fCli').value='';
+  document.getElementById('fMethod2').value='';
+  document.getElementById('fStat').value='pending';
+  document.getElementById('fPayDate').value='';
+  const today=new Date();
+  const y=today.getFullYear(),m=today.getMonth()+1;
+  document.getElementById('fMon').value=`${y}-${String(m).padStart(2,'0')}`;
+  document.getElementById('fIssue').value=today.toISOString().split('T')[0];
+  const due=new Date(y,m-1,5);
+  document.getElementById('fDue').value=due.toISOString().split('T')[0];
+  document.getElementById('remainRow').style.display='none';
+  document.getElementById('ov').classList.add('open');
+}
+
+function openEdit(id){
+  const inv=invoices.find(x=>x.id===id); if(!inv) return;
+  editId=id;
+  document.getElementById('mtitle').textContent='تعديل الفاتورة';
+  document.getElementById('btnPay').style.display=inv.status!=='paid'?'':'none';
+  document.getElementById('fCli').value=inv.client||'';
+  document.getElementById('fMon').value=inv.mon||'';
+  document.getElementById('fAmt').value=inv.amount||'';
+  document.getElementById('fPaid').value=inv.paid||'';
+  document.getElementById('fIssue').value=inv.issue||'';
+  document.getElementById('fDue').value=inv.due||'';
+  document.getElementById('fPayDate').value=inv.payDate||'';
+  document.getElementById('fMethod2').value=inv.method||'';
+  document.getElementById('fStat').value=inv.status||'pending';
+  document.getElementById('fNotes').value=inv.notes||'';
+  updateRemain();
+  document.getElementById('ov').classList.add('open');
+}
+
+function updateRemain(){
+  const a=+(document.getElementById('fAmt').value||0);
+  const p=+(document.getElementById('fPaid').value||0);
+  const r=a-p;
+  const row=document.getElementById('remainRow');
+  if(a>0&&p>0&&r>0){ row.style.display='block'; document.getElementById('remainAmt').textContent=r.toLocaleString('ar-EG'); }
+  else row.style.display='none';
+}
+
+function saveInvoice(){
+  const client=document.getElementById('fCli').value;
+  const mon=document.getElementById('fMon').value;
+  const amt=document.getElementById('fAmt').value;
+  const issue=document.getElementById('fIssue').value;
+  const due=document.getElementById('fDue').value;
+  if(!client||!mon||!amt||!issue||!due){showAlert('يرجى ملء الحقول المطلوبة *','err');return}
+  const paid=+(document.getElementById('fPaid').value||0);
+  const amount=+amt;
+  let status=document.getElementById('fStat').value;
+  if(paid>=amount&&amount>0) status='paid';
+  else if(paid>0&&paid<amount) status='partial';
+  const obj={
+    id:editId||uid(), client, mon, amount, paid,
+    issue, due,
+    payDate:document.getElementById('fPayDate').value,
+    method:document.getElementById('fMethod2').value,
+    status, notes:document.getElementById('fNotes').value.trim()
+  };
+  if(editId){const i=invoices.findIndex(x=>x.id===editId);if(i>-1)invoices[i]=obj;}
+  else invoices.unshift(obj);
+  save(); closeModal('ov'); render();
+  showAlert(editId?'✅ تم تحديث الفاتورة':'✅ تم إضافة الفاتورة');
+}
+
+function quickPay(){
+  payId=editId;
+  closeModal('ov');
+  document.getElementById('qpDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('qpMethod').value='transfer';
+  document.getElementById('qpNote').value='';
+  document.getElementById('qpOv').classList.add('open');
+}
+
+// ── Quick pay modal ───────────────────────────
+function openQuickPay(id){
+  payId=id;
+  document.getElementById('qpDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('qpMethod').value='transfer';
+  document.getElementById('qpNote').value='';
+  document.getElementById('qpOv').classList.add('open');
+}
+
+function confirmPay(){
+  const inv=invoices.find(x=>x.id===payId); if(!inv) return;
+  inv.status='paid';
+  inv.paid=inv.amount;
+  inv.payDate=document.getElementById('qpDate').value;
+  inv.method=document.getElementById('qpMethod').value;
+  const note=document.getElementById('qpNote').value.trim();
+  if(note) inv.notes=(inv.notes?inv.notes+' | ':'')+note;
+  save(); closeModal('qpOv'); render();
+  showAlert(`✅ تم تسجيل سداد فاتورة ${inv.client}`);
+}
+
+function delInv(id,client){
+  if(!confirm(`حذف فاتورة "${client}"؟`)) return;
+  invoices=invoices.filter(i=>i.id!==id);
+  save(); render(); showAlert('🗑 تم الحذف');
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function closeBg(e,id){if(e.target===document.getElementById(id))closeModal(id)}
+function showAlert(msg,type=''){
+  const el=document.getElementById('alert');
+  el.textContent=msg; el.className='alert show '+(type==='err'?'err':'');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+render();
+</script>
+<script src="sp-nav.js"></script>
+<script>
+window.SP_READY = function(sess) {
+  var vo = window.SP_VIEW_ONLY && window.SP_VIEW_ONLY('payment-tracker');
+  var canAdd = window.SP_CAN && window.SP_CAN('add') && !vo;
+  if (!canAdd) {
+    document.querySelectorAll('.btn-add').forEach(function(el){ el.style.display='none'; });
+  }
+  if (vo) {
+    document.body.insertAdjacentHTML('afterbegin',
+      '<div style="position:fixed;top:63px;right:224px;left:0;z-index:9000;background:#FFF7ED;border-bottom:2px solid #F97316;padding:8px 20px;font-family:Cairo,sans-serif;font-size:13px;font-weight:700;color:#92400E;display:flex;align-items:center;gap:8px">'+
+      '🔒 وضع العرض فقط — لا يمكنك إضافة أو تعديل الفواتير</div>');
+  }
+  render();
+};
+</script></body>
+</html>
+
